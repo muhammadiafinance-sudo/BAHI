@@ -191,13 +191,23 @@
         doc: function (path) { var p = String(path).split('/'); return (p[0] === 'months' ? months : cfg).doc(p[1]); }
       });
     },
-    changed: function () { window.__smErr = null; if (S.page === 'dash') renderPartners(); else renderPartners(); }
+    changed: function () { smStatus(); window.__smErr = null; if (S.page === 'dash') renderPartners(); else renderPartners(); }
   };
   function startSm() {
     var f = g('smFrame'); if (!f || f.getAttribute('data-ready')) return;
     f.setAttribute('data-ready', '1');
     f.srcdoc = window.SM_SRC || '<p>SM missing</p>';
   }
+  // SM's own save/load message (its sidebar is hidden here), shown in the Shopon/Modina top bar
+  function smStatus() {
+    var w = smWin(), el = g('spSmStatus'), st = null;
+    try { st = w && w.document.getElementById('status'); } catch (e) {}
+    if (!el || !st) return;
+    var t = (st.textContent || '').trim(), warn = st.classList.contains('warn');
+    if (/permission|denied/i.test(t)) t = 'Not saved: Firestore rules need sm_months and sm_config (see README)';
+    el.textContent = t; el.hidden = !t; el.className = 'sp-smst' + (warn ? ' bad' : ' ok'); el.title = t;
+  }
+  setInterval(smStatus, 2000);
   window.shopSm = function (act) {
     var w = smWin(); if (!w) return;
     try {

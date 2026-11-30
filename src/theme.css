@@ -486,3 +486,7 @@ html body #loginScreen .nl-pw input{font-size:18px}
 /* bank: the DBBL sheet's own row is the top bar on that page */
 #bankApp.bk-on-hisab .bk-hisab .hisab-bar{display:none}
 @media(min-width:861px){#bankApp.bk-on-hisab .bkbar{display:none}}
+
+#shopApp .sp-smst{align-self:center;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e9f3e3;color:#2d6b4f}
+#shopApp .sp-smst.bad{background:#fbece9;color:#a8321f;white-space:normal;max-width:420px}
+@media(max-width:860px){#shopApp .sp-smst{max-width:150px;font-size:11px}}
