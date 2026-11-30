@@ -1218,10 +1218,12 @@ function parseWA(text){
     li++;lineNotes[li]='';
     // drop parts this app adds when copying: "| Bal …", "= ৳total", "+ 2%", "1) " list numbers, "charge ৳x"
     line=line.replace(/\|\s*bal\b.*$/i,'').replace(/=\s*৳?\s*[\d,]+(?:\.\d+)?/g,' ').replace(/\+\s*charge\s*৳?\s*[\d,.]+/gi,' ').replace(/\+?\s*\d+(?:\.\d+)?\s*%/g,' ').replace(/^\s*\d{1,3}[).]\s+/,'').replace(MONTH_DATE,' ');
+    // @usernames (e.g. @SHOPON22) are not numbers or amounts
+    line=line.replace(/@[A-Za-z0-9_.\u0980-\u09FF]+/g,blank);
     const meth=lineMethod(line),found=[];
     line=line.replace(/(?<![\d+])(?:(?:\+|00)?\(?\s*88\)?[\s-]*)?(?:0[\s-]*)?(1[3-9](?:[\s-]?\d){8})(?!\d)/g,(m,n,off)=>{found.push({kind:'num',val:'0'+n.replace(/\D/g,''),pos:off,meth,msg,li});msgNums[msg]=(msgNums[msg]||0)+1;return blank(m)});
     line=line.replace(/\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}-\d{1,2}-\d{2,4}/g,blank).replace(/\d{1,2}:\d{2}\s*(?:[ap]\.?m\.?)?/gi,blank);
-    line=line.replace(/(?<![\d.,])(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s*(?:([kK])(?![a-zA-Z])|(হাজার|thousand))?(?![\d])/g,(m,n,k,h,off)=>{
+    line=line.replace(/(?<![\d.,A-Za-z_\u0980-\u09FF])(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s*(?:([kK])(?![a-zA-Z])|(হাজার|thousand))?(?![\d])/g,(m,n,k,h,off)=>{
       let v=parseFloat(n.replace(/,/g,''));if(k||h)v*=1000;
       if(v>=10){found.push({kind:'amt',val:v,pos:off,meth,msg,li});return blank(m)}return m});
     const left=line.replace(NOISE,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\b\d\b/g,' ').replace(/\s+/g,' ').trim();
