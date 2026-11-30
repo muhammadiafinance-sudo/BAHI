@@ -636,17 +636,23 @@ function save(){
   if(!db){store.set(LKEY,JSON.stringify(state));return}
   if(!canWrite){toast('You can view this hisab but not change it');return}
   saving=saving.then(async()=>{
-    const m=monthDocs(),jobs=[];
+    const m=monthDocs(),jobs=[],prev={};
     for(const k of new Set([...Object.keys(m),...Object.keys(written)])){
       const body=m[k]?JSON.stringify(m[k]):'';
       if(body===(written[k]||''))continue;
-      written[k]=body;
-      jobs.push(body?db.doc('months/'+k).set({entries:m[k]}):db.doc('months/'+k).delete());
+      prev[k]=written[k];written[k]=body;
+      // each month is written on its own; if it fails, it is marked unsaved again so the next try resends it
+      jobs.push((body?db.doc('months/'+k).set({entries:m[k]}):db.doc('months/'+k).delete()).catch(e=>{if(written[k]===body)written[k]=prev[k]===undefined?'\u0000':prev[k];throw e}));
     }
-    const cfg=JSON.stringify({partners:state.partners,settings:state.settings});
-    if(cfg!==cfgWritten){cfgWritten=cfg;jobs.push(db.doc('config/main').set(JSON.parse(cfg)))}
-    try{await Promise.all(jobs);status('Saved online')}
-    catch(err){status('Not saved ('+(err.code||err.message)+'). Check the internet and try again.',true)}
+    const cfg=JSON.stringify({partners:state.partners,settings:state.settings}),prevCfg=cfgWritten;
+    if(cfg!==cfgWritten){cfgWritten=cfg;jobs.push(db.doc('config/main').set(JSON.parse(cfg)).catch(e=>{if(cfgWritten===cfg)cfgWritten=prevCfg;throw e}))}
+    if(!jobs.length)return;
+    try{await Promise.all(jobs);clearTimeout(save.retry);save.tries=0;status('Saved online')}
+    catch(err){
+      // keep trying (every 10 s, then every minute) until it is saved, so nothing stays only on this device
+      save.tries=(save.tries||0)+1;clearTimeout(save.retry);save.retry=setTimeout(save,save.tries<6?10000:60000);
+      status('Not saved yet ('+(err.code||err.message)+'). Trying again automatically, keep this page open.',true);
+    }
   });
 }
 function startDb(){
