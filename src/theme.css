@@ -523,3 +523,9 @@ html body #loginScreen .nl-pw input{font-size:18px}
 #shopApp .sp-bar .hisab-pill{height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:#1f9d55;color:#fff;font-weight:700;font-size:13px;border:0}
 #shopApp .sp-bar .hisab-pill.warn{background:#f0a020}
 #shopApp .sp-bar .hisab-pill.bad{background:#d0243a}
+
+/* "Install app" button (only shown when the browser allows installing) */
+#installBtn{position:fixed;right:16px;bottom:16px;z-index:100001;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff;font:700 14px/1 var(--nl-font,system-ui);cursor:pointer;box-shadow:0 10px 24px -10px rgba(19,122,63,.8)}
+#installBtn[hidden]{display:none}
+#installBtn:hover{filter:brightness(1.06)}
+@media(max-width:640px){#installBtn{right:12px;bottom:72px}}

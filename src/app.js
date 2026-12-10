@@ -5,6 +5,32 @@
    Uses its OWN Firebase project (config.js). No sales, stock or
    POS data exists here, so nothing reads the shop app's data.
    ============================================================ */
+
+/* Installing the app (Windows, Android, Mac): the service worker is registered first, before anything that
+   needs the network, and an "Install app" button appears whenever the browser allows installing. */
+(function () {
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  var deferred = null, btn = null;
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function button() {
+    if (btn) return btn;
+    btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'installBtn'; btn.hidden = true;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Install app</span>';
+    btn.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; btn.hidden = true; }, function () {});
+    });
+    (document.body || document.documentElement).appendChild(btn);
+    return btn;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (!standalone()) { var b = button(); b.hidden = false; }
+  });
+  window.addEventListener('appinstalled', function () { deferred = null; if (btn) btn.hidden = true; });
+})();
 var CFG = window.HISAB_FIREBASE_CONFIG || {};
 var ROLE_EMAILS = window.HISAB_ROLE_EMAILS || {};
 var CONFIG_OK = !!CFG.apiKey && !/PASTE/.test(JSON.stringify(CFG));
@@ -196,9 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
   setInterval(copyPill, 3000);
 });
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-}
+
 
 /* ============================================================
    MOTION — staggered entrances, chart bar indexes, line drawing
