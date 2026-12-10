@@ -140,6 +140,11 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('#dayPrev,#dayNext,#menuBtn,.tb-item') : null;
     var pop = document.getElementById('menuPop'), btn = document.getElementById('menuBtn');
+    if (e.target.closest && e.target.closest('.hx-day')) {   // the green "Today" pill jumps to today
+      var hd = document.getElementById('hisabDate'), n = new Date(), td = new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      if (hd && hd.value !== td && !hd.disabled) { hd.value = td; hd.dispatchEvent(new Event('change', { bubbles: true })); }
+      return;
+    }
     if (t && t.id === 'dayPrev') return stepDay(-1);
     if (t && t.id === 'dayNext') return stepDay(1);
     if (t && t.id === 'menuBtn') { var open = pop.hidden; pop.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }

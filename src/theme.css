@@ -490,3 +490,36 @@ html body #loginScreen .nl-pw input{font-size:18px}
 #shopApp .sp-smst{align-self:center;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e9f3e3;color:#2d6b4f}
 #shopApp .sp-smst.bad{background:#fbece9;color:#a8321f;white-space:normal;max-width:420px}
 @media(max-width:860px){#shopApp .sp-smst{max-width:150px;font-size:11px}}
+
+/* ---------- shop: green sidebar, title pill, Sync button (mockup) ---------- */
+#shopApp .sp-side{background:linear-gradient(180deg,#0f5132 0%,#0b3f27 100%)!important;color:#fff;overflow:hidden}
+@media(min-width:861px){#shopApp .sp-side{position:relative}}
+#shopApp .sp-side::after{content:"";position:absolute;left:0;right:0;bottom:120px;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 120%22 fill=%22white%22%3E%3Cpath d=%22M20 120V60h6V40l4-10 4 10v20h6v60zM200 120V60h6V40l4-10 4 10v20h6v60zM60 120V80c0-22 26-30 30-46 4 16 30 24 30 46v40zM110 120V70c0-26 30-36 35-56 5 20 35 30 35 56v50zM50 120h140v-30H50z%22/%3E%3C/svg%3E") no-repeat center bottom/100% auto;opacity:.08;pointer-events:none}
+#shopApp .sp-side > *{position:relative;z-index:1}
+#shopApp .sp-mark{background:#1f9d55!important;color:#fff!important;border-radius:50%!important}
+#shopApp .sp-bname{color:#fff}
+#shopApp .sp-bname small{color:rgba(255,255,255,.65)}
+#shopApp .sp-group{color:rgba(255,255,255,.6)!important}
+#shopApp .sp-item{color:rgba(255,255,255,.88)!important;border-radius:12px!important}
+#shopApp .sp-item>svg{stroke:rgba(255,255,255,.85)!important}
+#shopApp .sp-item:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+#shopApp .sp-item.on{background:#22a35a!important;color:#fff!important;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+#shopApp .sp-item.on>svg{stroke:#fff!important}
+#shopApp .sp-item::before{display:none!important}
+#shopApp .sp-av{background:rgba(255,255,255,.14)!important;color:#fff!important}
+#shopApp .sp-item.on .sp-av{background:rgba(255,255,255,.25)!important;color:#fff!important}
+#shopApp .sp-pn small{color:rgba(255,255,255,.62)!important}
+#shopApp .sp-pn small.neg{color:#ffb4a8!important}
+#shopApp .sp-pn small.pos{color:#bdf0cd!important}
+#shopApp .sp-tog{color:rgba(255,255,255,.75)!important}
+#shopApp .sp-tog:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+#shopApp .sp-user{background:#fff!important;border-color:#fff!important;color:#0f5132!important}
+#shopApp .sp-out{background:#fff!important;border-color:#fff!important;color:#0f5132!important;border-radius:12px!important}
+#shopApp .sp-out:hover{background:#fdecea!important;color:#a8321f!important}
+@media(min-width:861px){#shopApp.sp-mini .sp-group{background:rgba(255,255,255,.18)!important}}
+@media(min-width:861px){#shopApp .sp-main{margin:8px}}
+#shopApp .sp-bar h1{display:inline-flex;align-items:center;height:36px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff;font-size:16px;font-weight:700;box-shadow:0 4px 12px -6px #137a3f}
+#shopApp .sp-sub{border-left:0!important;padding-left:4px!important}
+#shopApp .sp-bar .hisab-pill{height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:#1f9d55;color:#fff;font-weight:700;font-size:13px;border:0}
+#shopApp .sp-bar .hisab-pill.warn{background:#f0a020}
+#shopApp .sp-bar .hisab-pill.bad{background:#d0243a}
