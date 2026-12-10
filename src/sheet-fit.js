@@ -71,7 +71,41 @@
       while ((el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().left + el.scrollWidth > room() + 1) && fs > 11) { fs -= 1; el.style.fontSize = fs + 'px'; }
     }
   }
-  function soon() { if (!raf) raf = requestAnimationFrame(fit); }
+  // Daily Hisab: an Account balance that is the same as on the previous saved day (not updated yet)
+  // gets a soft red fill. Uses the sheet's own store, storageKey() and getPreviousSavedDate().
+  var prevAcc = { forDate: null, date: null, vals: null, busy: false };
+  function sheetGlobal(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }
+  function loadPrevAcc() {
+    var cd = sheetGlobal('currentDate'), gp = sheetGlobal('getPreviousSavedDate'), st = sheetGlobal('store'), sk = sheetGlobal('storageKey');
+    if (!cd || typeof gp !== 'function' || !st || typeof sk !== 'function' || prevAcc.busy || prevAcc.forDate === cd) return;
+    prevAcc.busy = true;
+    gp(cd).then(function (pd) {
+      if (!pd) return null;
+      return st.get(sk(pd)).then(function (rec) {
+        var v = rec && rec.value; if (typeof v === 'string') v = JSON.parse(v);
+        return { date: pd, vals: ((v && v.sections && v.sections.account) || []).map(function (r) { return r ? r.amt : ''; }) };
+      });
+    }).then(function (r) {
+      prevAcc = { forDate: cd, date: r ? r.date : null, vals: r ? r.vals : null, busy: false }; markAcc();
+    }, function () { prevAcc.busy = false; });
+  }
+  function markAcc() {
+    var ins = document.querySelectorAll('.panel[data-section="account"] .amount-input');
+    for (var i = 0; i < ins.length; i++) {
+      var inp = ins[i], td = inp.closest('td'), k = +inp.getAttribute('data-idx') - 1;
+      var p = prevAcc.vals && prevAcc.vals[k], c = String(inp.value || '').trim();
+      var same = c !== '' && p != null && String(p).trim() !== '' && parseFloat(c) === parseFloat(String(p).replace(/,/g, ''));
+      if (td) td.classList.toggle('acc-same', same);
+      if (same) inp.title = 'Same as ' + prevAcc.date + ': not changed'; else if (inp.title.indexOf('Same as ') === 0) inp.title = '';
+    }
+  }
+  function accCheck() {
+    if (!document.querySelector('.panel[data-section="account"] .amount-input')) return;
+    var cd = sheetGlobal('currentDate');
+    if (cd && cd !== prevAcc.forDate) { if (prevAcc.forDate) { prevAcc.vals = null; markAcc(); } loadPrevAcc(); }
+    else markAcc();
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(function () { fit(); accCheck(); }); }
   function wrap(name) {
     var f = window[name]; if (typeof f !== 'function' || f.__fit) return;
     var w = function () { var r = f.apply(this, arguments); if (r && typeof r.then === 'function') r.then(soon, soon); else soon(); return r; };

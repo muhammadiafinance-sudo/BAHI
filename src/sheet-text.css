@@ -108,3 +108,7 @@ html body .pin-tbl td.pn{width:30%}
 }
 @media (max-width:1100px) and (min-width:761px){html body .dbbl .tb-stats .pulse-item .pk{display:none}html body .dbbl .tb-stats .pulse-item:nth-child(1) .pv::before{content:"Comm ";font-size:11px;font-weight:400;color:#8a8f8b}html body .dbbl .tb-stats .pulse-item:nth-child(2) .pv::before{content:"Exp ";font-size:11px;font-weight:400;color:#8a8f8b}html body .dbbl .tb-stats .pulse-item:nth-child(3) .pv::before{content:"Cnt ";font-size:11px;font-weight:400;color:#8a8f8b}}
 @media (max-width:600px){html body .dbbl .tb-title{display:none}}
+
+/* ---- Daily Hisab: Account balance not changed since the previous day = soft red fill ---- */
+html body .panel[data-section="account"] table.ledger td.acc-same:not(#z){background:#fde4e1!important;box-shadow:inset 0 0 0 1px #f5c2bb}
+html body .panel[data-section="account"] table.ledger td.acc-same:not(#z) input{background:transparent!important;color:#a8321f!important}
