@@ -46,11 +46,9 @@ EDITS = [
       }
     }
   });"""),
-    # Printed "Customers Will Pay" / "I Will Pay": a long sum may wrap only after + or -, never inside a number
-    ('${short ? `<span class="print-due-expr">${escapePrint(r.expr)}</span>` : \'\'}',
-     '${short ? `<span class="print-due-expr">${escapePrint(r.expr).replace(/([+-])/g,\'$1<wbr>\')}</span>` : \'\'}'),
-    ('(r.expr && !short ? `<div class="print-due-exprline">${escapePrint(r.expr)}</div>` : \'\');',
-     '(r.expr && !short ? `<div class="print-due-exprline">${escapePrint(r.expr).replace(/([+-])/g,\'$1<wbr>\')}</div>` : \'\');'),
+    # Printed "Customers Will Pay" / "I Will Pay" as small tables (Name | Sum | Amount + Total)
+    ('  return `<div class="print-due-h">${escapePrint(label)}</div>` +\n    rows.map(r=>{\n      const short = r.expr && r.expr.length <= 16;      // short sums stay on the name line, long ones wrap below it\n      return `<div class="print-due-row"><span>${escapePrint(r.name)}</span>${short ? `<span class="print-due-expr">${escapePrint(r.expr)}</span>` : \'\'}<span>${escapePrint(r.amount)}</span></div>` +\n             (r.expr && !short ? `<div class="print-due-exprline">${escapePrint(r.expr)}</div>` : \'\');\n    }).join(\'\') +\n    `<div class="print-due-total"><span>Total</span><span>${escapePrint(printMoney(Math.round(total*100)/100) || \'৳0\')}</span></div>`;\n',
+     '  // printed as a small table: Name | Sum | Amount, with a Total row (a long sum wraps only after + or -)\n  return `<div class="print-due-h">${escapePrint(label)}</div><table class="print-due-tbl"><thead><tr><th class="pdn">Name</th><th class="pde">Sum</th><th class="pda">Amount</th></tr></thead><tbody>` +\n    rows.map(r=>`<tr><td class="pdn">${escapePrint(r.name)}</td><td class="pde">${r.expr ? escapePrint(r.expr).replace(/([+-])/g,\'$1<wbr>\') : \'\'}</td><td class="pda">${escapePrint(r.amount)}</td></tr>`).join(\'\') +\n    `</tbody><tfoot><tr><td class="pdn">Total</td><td class="pde"></td><td class="pda">${escapePrint(printMoney(Math.round(total*100)/100) || \'৳0\')}</td></tr></tfoot></table>`;\n'),
 ]
 
 
