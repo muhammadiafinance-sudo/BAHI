@@ -111,7 +111,7 @@ html body .pin-tbl td.pn{width:30%}
 
 /* ---- Daily Hisab: Account balance not changed since the previous day = soft red fill ---- */
 html body .panel[data-section="account"] table.ledger td.acc-same:not(#z){background:#fde4e1!important;box-shadow:inset 0 0 0 1px #f5c2bb}
-html body .panel[data-section="account"] table.ledger td.acc-same:not(#z) input{background:transparent!important;color:#a8321f!important}
+html body .panel[data-section="account"] table.ledger td.acc-same:not(#z) input{background:transparent!important;color:#1c1f1d!important}
 
 /* ---- printed "Customers Will Pay" / "I Will Pay" as small tables: Name | Sum | Amount + Total ---- */
 html body .print-due-tbl{width:100%;border-collapse:collapse;table-layout:auto;font-size:inherit;line-height:1.25;margin-top:.4mm}
