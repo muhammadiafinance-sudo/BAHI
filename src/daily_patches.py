@@ -46,6 +46,11 @@ EDITS = [
       }
     }
   });"""),
+    # Printed "Customers Will Pay" / "I Will Pay": a long sum may wrap only after + or -, never inside a number
+    ('${short ? `<span class="print-due-expr">${escapePrint(r.expr)}</span>` : \'\'}',
+     '${short ? `<span class="print-due-expr">${escapePrint(r.expr).replace(/([+-])/g,\'$1<wbr>\')}</span>` : \'\'}'),
+    ('(r.expr && !short ? `<div class="print-due-exprline">${escapePrint(r.expr)}</div>` : \'\');',
+     '(r.expr && !short ? `<div class="print-due-exprline">${escapePrint(r.expr).replace(/([+-])/g,\'$1<wbr>\')}</div>` : \'\');'),
 ]
 
 

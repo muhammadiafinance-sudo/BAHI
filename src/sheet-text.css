@@ -112,3 +112,10 @@ html body .pin-tbl td.pn{width:30%}
 /* ---- Daily Hisab: Account balance not changed since the previous day = soft red fill ---- */
 html body .panel[data-section="account"] table.ledger td.acc-same:not(#z){background:#fde4e1!important;box-shadow:inset 0 0 0 1px #f5c2bb}
 html body .panel[data-section="account"] table.ledger td.acc-same:not(#z) input{background:transparent!important;color:#a8321f!important}
+
+/* ---- printed "Customers Will Pay" / "I Will Pay": names never break into single letters ----
+   name (whole words) | sum (takes what is left, wraps if needed) | amount on the right */
+html body .print-due-row:not(#z){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:2mm;align-items:baseline}
+html body .print-due-row:not(#z) > span:first-child{grid-column:1;min-width:0;overflow-wrap:normal;word-break:normal;white-space:normal}
+html body .print-due-row:not(#z) > .print-due-expr{grid-column:2;min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal;text-align:right}
+html body .print-due-row:not(#z) > span:last-child{grid-column:3;white-space:nowrap}
