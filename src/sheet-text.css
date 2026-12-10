@@ -194,3 +194,25 @@ html body #hxStatus:not(#z)::before{content:"Mohammadia Hisab  ·  Powered by Cl
 html body #hxStatus:not(#z)::after{content:"Your Data is Safe & Secure";order:3;margin-left:14px;white-space:nowrap;padding-left:24px;font-weight:600;font-size:13px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z%22 fill=%22%231f9d55%22/%3E%3Cpath d=%22M8.5 12l2.5 2.5 4.5-5%22 stroke=%22white%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") no-repeat left center/18px}
 html body #hxStatus .hx-st-cell:not(#z){order:2;margin-left:auto;color:#5b6b63;font-size:12px}
 @media(max-width:640px){html body #hxStatus:not(#z)::after{display:none}html body #hxStatus:not(#z)::before{content:"Mohammadia Hisab"}}
+
+/* ===== black text everywhere in the sheet, clear active box, Daily Cost sums ===== */
+html body #app :is(input,textarea,select,.ot-k,.ot-v,.panel-head h3,.panel-head h3 span,.panel-head .total,td.row-sum,label,.search-summary,.hx-name):not(#z):not(#y){color:#111!important}
+html body #app input::placeholder,html body #app textarea::placeholder{color:#5a5a5a!important}
+html body .due-grid .panel[data-section] .panel-head:not(#z):not(#y) h3,html body .due-grid .panel[data-section] .panel-head:not(#z):not(#y) .total{color:#111!important}
+html body .due-grid .panel[data-section] .note-input:not(#z):not(#y),html body .due-grid table.ledger td.row-sum:not(#z):not(#y){color:#111!important}
+html body #globalRemark:not(#z)::placeholder{color:#111!important}
+html body .hx-date .hx-day:not(#z):not(#y){background:#d9f2e1;color:#111!important;box-shadow:none}
+html body .cashadd-box:not(#z):not(#y){background:#e3f4e8!important;box-shadow:none;border:1px solid #c6e6cf!important}
+html body .cashadd-box:not(#z):not(#y)::before{background-color:#1f9d55}
+html body .cashadd-box .cashadd-input:not(#z):not(#y){color:#111!important}
+html body .cashadd-box .cashadd-input:not(#z):not(#y)::placeholder{color:#111!important}
+html body #hxStatus:not(#z),html body #hxStatus .hx-st-cell:not(#z){color:#111!important}
+html body .out-text .ot-item.state-short:not(#z) .ot-v{color:#111!important}
+/* the box being typed in is unmistakable */
+html body table.ledger td:has(> .cell-input:focus):not(#z){box-shadow:inset 0 0 0 2px #1f9d55!important;background:#f2fbf5!important}
+html body table.ledger tr:has(.cell-input:focus) td.num:not(#z){background:#d9f2e1!important}
+html body .cell-input:focus:not(#z){outline:none!important;caret-color:#1f9d55}
+html body .cell-input.hx-err:not(#z),html body td:has(> .cell-input.hx-err):not(#z){background:#fdecea!important}
+/* Daily Cost: the typed sum in small text above the total */
+html body table.ledger td.has-cx:not(#z){position:relative}
+html body table.ledger td.has-cx .cx{position:absolute;left:8px;top:50%;transform:translateY(-50%);max-width:calc(100% - 16px);font-size:12px;line-height:1.1;color:#333;background:#f1f3f2;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:'Lato','Segoe UI',system-ui,sans-serif}

@@ -19,6 +19,18 @@
     for (var t = 0; t < tables.length; t++) {
       var tb = tables[t];
       var a = width(tb.querySelectorAll('.amount-input')), n = width(tb.querySelectorAll('.note-input'));
+      // Daily Cost: room for the small sum label + the total on one line
+      var cx = tb.querySelectorAll('td.has-cx');
+      if (cx.length) {
+        var w0 = 0; cv.font = '12px Lato, "Segoe UI", sans-serif';
+        for (var q = 0; q < cx.length; q++) {
+          var lb = cx[q].querySelector('.cx'), ip = cx[q].querySelector('.amount-input');
+          var cs0 = ip ? getComputedStyle(ip) : null, vw = 0;
+          if (cs0) { var f0 = cv.font; cv.font = cs0.fontWeight + ' ' + cs0.fontSize + ' ' + cs0.fontFamily; vw = cv.measureText(ip.value || '').width; cv.font = f0; }
+          w0 = Math.max(w0, (lb ? cv.measureText(lb.textContent).width + 12 : 0) + vw + 34);
+        }
+        a = Math.max(a, Math.ceil(w0));
+      }
       var key = a + '|' + n;
       if (last.get(tb) === key) continue;
       last.set(tb, key);
@@ -112,6 +124,8 @@
     w.__fit = true; window[name] = w;
   }
   document.addEventListener('input', soon, true);
+  document.addEventListener('focusin', function () { setTimeout(soon, 0); }, true);
+  document.addEventListener('focusout', function () { setTimeout(soon, 30); }, true);
   document.addEventListener('change', soon, true);
   // The mouse wheel scrolls the whole page, even with the cursor over the Add / Shopon / Modina / Cost boxes.
   // Alt + wheel scrolls inside a box; typing, arrow keys and touch still move inside it as before.
@@ -154,8 +168,64 @@
     var pop = document.getElementById('menuPop');
     if (e.key === 'Escape' && pop && !pop.hidden) { pop.hidden = true; document.getElementById('menuBtn').focus(); }
   });
+  // Daily Cost: a sum like 5000+6000+1000 is kept. The box shows the total (what all totals use) and the
+  // sum in small text above it; clicking the box brings the sum back for editing. Saved as row.f next to row.amt.
+  function isCostAmt(el) { return el && el.matches && el.matches('.amount-input[data-section="cost"]'); }
+  function hasOps(v) { return /\d\s*[+\-]\s*\.?\d/.test(String(v || '')); }
+  function cxLabel(inp) {
+    var td = inp.closest('td'); if (!td) return;
+    var l = td.querySelector('.cx'), ex = inp.dataset.expr || '';
+    if (!ex || document.activeElement === inp) { if (l) l.remove(); td.classList.remove('has-cx'); return; }
+    if (!l) { l = document.createElement('span'); l.className = 'cx'; td.appendChild(l); }
+    l.textContent = ex.replace(/([+\-])/g, ' $1 '); td.classList.add('has-cx');
+  }
+  function cxAll() { [].forEach.call(document.querySelectorAll('.amount-input[data-section="cost"]'), cxLabel); }
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (isCostAmt(t) && t.dataset.expr && !t.readOnly) { t.value = t.dataset.expr; cxLabel(t); try { t.select(); } catch (x) {} }
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    var t = e.target; if (!isCostAmt(t)) return;
+    if (hasOps(t.value)) t.dataset.expr = t.value.replace(/\s+/g, ''); else delete t.dataset.expr;
+    setTimeout(function () { cxLabel(t); }, 0);
+  }, true);
+  function wrapState() {
+    var g = window.gatherState, a = window.applyState;
+    if (typeof g === 'function' && !g.__cx) {
+      var wg = function () {
+        var st = g.apply(this, arguments);
+        try {
+          var rows = st && st.sections && st.sections.cost;
+          if (rows) [].forEach.call(document.querySelectorAll('.amount-input[data-section="cost"]'), function (inp) {
+            var r = rows[+inp.dataset.idx - 1]; if (!r) return;
+            var ex = document.activeElement === inp && hasOps(inp.value) ? inp.value.replace(/\s+/g, '') : (inp.dataset.expr || '');
+            var ev = ex && typeof window.evalSum === 'function' ? window.evalSum(ex) : null;
+            if (ev) { r.f = ex; r.amt = String(ev.value); }      // the saved amount is always the plain total
+          });
+        } catch (e) {}
+        return st;
+      };
+      wg.__cx = true; window.gatherState = wg;
+    }
+    if (typeof a === 'function' && !a.__cx) {
+      var wa = function (st) {
+        var r = a.apply(this, arguments);
+        try {
+          var rows = (st && st.sections && st.sections.cost) || [];
+          [].forEach.call(document.querySelectorAll('.amount-input[data-section="cost"]'), function (inp) {
+            var row = rows[+inp.dataset.idx - 1];
+            if (row && row.f) inp.dataset.expr = row.f; else delete inp.dataset.expr;
+          });
+          cxAll();
+        } catch (e) {}
+        return r;
+      };
+      wa.__cx = true; for (var k in a) wa[k] = a[k]; window.applyState = wa;
+    }
+  }
   addEventListener('resize', soon);
   addEventListener('load', function () {
+    wrapState();
     ['loadForDate', 'applyState', 'recalc'].forEach(wrap);
     soon();
     setInterval(soon, 2000);   // cheap safety net for values set without an event
