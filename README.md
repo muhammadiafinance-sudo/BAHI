@@ -22,16 +22,16 @@ The shop app (repo `mohammadia-app`) is not changed by this app. This app starts
 5. **Firestore → Rules**: paste the contents of `firestore.rules` and click **Publish**.
 6. **Project settings (⚙️) → General → Your apps → Web (`</>`)**: register the app, then copy the `firebaseConfig` values into **`config.js`**.
 
-## 2. Put it online at its OWN address
+## 2. Where it is online
 
-Don't use GitHub Pages for this repo: every repo of this GitHub account shares `muhammadiafinance-sudo.github.io`, the shop app's address, and the two apps would mix data saved on each device. The app refuses to start there.
+The app is published with **GitHub Pages** from the `main` branch of the `ShopBankHisab` repository:
+**https://muhammadiafinance-sudo.github.io/ShopBankHisab/**. Every push to that branch updates the site within a minute or two.
 
-The easiest free option is **Netlify**, connected to this app's GitHub repo:
+This address is shared with the shop app (`muhammadiafinance-sudo.github.io`). That is safe: this app keeps its data only in its own Firebase project, and its sheets never copy data the shop app left on the device (`build.py` turns that copy off).
 
-1. Go to https://app.netlify.com, choose **Add new site → Import an existing project → GitHub**, and pick this app's repo.
-2. Leave **Base directory** and **Build command** empty, and leave **Publish directory** empty too (the app is at the repo root).
-3. Deploy. You get an address like `https://mohammadia-hisab.netlify.app`, and every change pushed to the repo updates it automatically.
-4. In Firebase → **Authentication → Settings → Authorized domains**, add that Netlify address.
+In Firebase → **Authentication → Settings → Authorized domains**, `muhammadiafinance-sudo.github.io` must be listed.
+
+(Earlier it was on Netlify at mohammadia-hisab.netlify.app; that copy is no longer updated.)
 
 ## 3. Updating from the shop app
 

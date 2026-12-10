@@ -94,6 +94,11 @@ import dbbl_patches
 hisab_js = patch_hisab_js(hisab_js, lambda m: sys.exit('build: ' + m))
 # DBBL Daily Hisab edits (src/dbbl_patches.py): one clean top row with a ⋮ menu, Pin in its own scroll box
 hisab_js = dbbl_patches.patch_hisab_js(hisab_js, lambda m: sys.exit('build: ' + m))
+# The app can share a web address with the shop app, so its sheets must never copy that app's device data
+_mig_old = "  async function migrateLocal(){\n    if(migrated)return;migrated=true;"
+if hisab_js.count(_mig_old) != 1:
+    sys.exit('build: migrateLocal not found once')
+hisab_js = hisab_js.replace(_mig_old, "  async function migrateLocal(){\n    migrated=true;return;   /* this app keeps its days only in its own Firebase project: never copy device data from another app on the same address */")
 hisab_js = hisab_js.replace("if(id==='daily'){openDailyCash();cashTab('hisab');return}",
                             "if(id==='daily'){initFrame(id);return}")
 

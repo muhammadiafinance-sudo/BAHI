@@ -8,10 +8,10 @@
 var CFG = window.HISAB_FIREBASE_CONFIG || {};
 var ROLE_EMAILS = window.HISAB_ROLE_EMAILS || {};
 var CONFIG_OK = !!CFG.apiKey && !/PASTE/.test(JSON.stringify(CFG));
-// The shop app is served from this address. Device storage is shared per address,
-// so this app must live on its own address to keep the two apps' data apart.
-var SHOP_APP_HOSTS = ['muhammadiafinance-sudo.github.io'];
-var SAME_ORIGIN_AS_SHOP = SHOP_APP_HOSTS.indexOf(location.hostname) >= 0;
+// This app may share a web address with the shop app (muhammadiafinance-sudo.github.io). Its data lives
+// only in its own Firebase project, and its sheets never copy anything left on the device by another app
+// (see the hisab migrateLocal patch in build.py), so running on the same address is safe.
+var SAME_ORIGIN_AS_SHOP = false;
 
 var fsdb = null, fbAuth = null, CLOUD_DOC = null;
 if (CONFIG_OK && !SAME_ORIGIN_AS_SHOP) {
