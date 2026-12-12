@@ -277,6 +277,7 @@
         var r = a.apply(this, arguments);
         try { ['shopon', 'modina'].forEach(function (key) { var rows = (st && st.sections && st.sections[key]) || []; smRows(key).forEach(function (inp) { var row = rows[+inp.dataset.idx - 1]; if (row && row.auto) { inp.dataset.auto = '1'; inp.readOnly = true; } else if (inp.dataset.auto) { delete inp.dataset.auto; inp.readOnly = false; } }); }); } catch (e) {}
         setTimeout(syncSmColumns, 50);
+        setTimeout(function () { lastCompact = null; lastRestore = null; dueSnapTake('customerDue', true); dueSnapTake('myDue', true); }, 60);
         return r;
       };
       wa.__sm = true; for (var j in a) wa[j] = a[j]; window.applyState = wa;
@@ -315,6 +316,101 @@
     });
   }
   document.addEventListener('focusin', function () { setTimeout(dueRows, 0); }, true);
+
+  // Customers Will Pay / I Will Pay: a row that was emptied is closed up when you leave it, so the rows below
+  // move up. This runs just before the sheet saves its undo step, so one Ctrl+Z brings the row back in place.
+  var dueSnap = { customerDue: [], myDue: [] }, lastCompact = null, lastRestore = null;
+  function duePanel(key) { return document.querySelector('.due-grid .panel[data-section="' + key + '"]'); }
+  function dueVals(tr) { var n = tr.querySelector('.note-input'), a = tr.querySelector('.amount-input'); return { n: n ? n.value : '', a: a ? a.value : '' }; }
+  function dueSnapTake(key, reset) {
+    var panel = duePanel(key); if (!panel) return;
+    if (reset) dueSnap[key] = [];
+    var ae = document.activeElement;
+    [].forEach.call(panel.querySelectorAll('table.ledger tbody tr'), function (tr, i) {
+      if (!reset && ae && tr.contains(ae)) return;            // the row being edited keeps its values from before
+      var v = dueVals(tr); if (String(v.n).trim() || String(v.a).trim()) dueSnap[key][i] = v; else if (reset) dueSnap[key][i] = null;
+    });
+  }
+  function dueSet(panel, list) {
+    [].forEach.call(panel.querySelectorAll('table.ledger tbody tr'), function (tr, i) {
+      var d = list[i] || { n: '', a: '' }, n = tr.querySelector('.note-input'), a = tr.querySelector('.amount-input');
+      if (n && !n.readOnly && n.value !== d.n) n.value = d.n;
+      if (a && !a.readOnly && a.value !== d.a) a.value = d.a;
+    });
+    try { var gd = sheetGlobal('growDueRows'); if (typeof gd === 'function') gd(); } catch (e) {}
+    try { var rc = sheetGlobal('recalc'); if (typeof rc === 'function') rc(); } catch (e) {}
+    try { var sa = sheetGlobal('scheduleAutoSave'); if (typeof sa === 'function') sa(); } catch (e) {}
+    setTimeout(dueRows, 0);
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var panel = t.closest('.due-grid .panel[data-section]');
+    if (lastCompact || lastRestore) { lastCompact = null; lastRestore = null; }   // something new was typed: normal undo again
+    if (panel) { var key = panel.getAttribute('data-section'); if (dueSnap[key]) setTimeout(function () { dueSnapTake(key); }, 0); }
+  }, true);
+  // Ctrl+Z right after rows moved up brings the deleted row(s) back in place; Ctrl+Y removes them again
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var k = (e.key || '').toLowerCase(), isUndo = k === 'z' && !e.shiftKey, isRedo = k === 'y' || (k === 'z' && e.shiftKey);
+    if (isUndo && lastCompact) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var c = lastCompact, panel = duePanel(c.key); lastCompact = null; if (!panel) return;
+      var rows = [].map.call(panel.querySelectorAll('table.ledger tbody tr'), dueVals);
+      var filled = rows.filter(function (v, i) { return i < rows.length; });
+      c.items.slice().sort(function (x, y) { return x.i - y.i; }).forEach(function (it) { filled.splice(it.i, 0, { n: it.n, a: it.a }); });
+      dueSet(panel, filled.slice(0, rows.length));
+      dueSnapTake(c.key, true); lastRestore = c;
+      if (typeof window.histCommit === 'function') setTimeout(window.histCommit, 0);
+    } else if (isRedo && lastRestore) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var r = lastRestore, p2 = duePanel(r.key); lastRestore = null; if (!p2) return;
+      var rows2 = [].map.call(p2.querySelectorAll('table.ledger tbody tr'), dueVals);
+      var drop = {}; r.items.forEach(function (it) { drop[it.i] = 1; });
+      var left = rows2.filter(function (v, i) { return !drop[i]; });
+      dueSet(p2, left); dueSnapTake(r.key, true); lastCompact = r;
+      if (typeof window.histCommit === 'function') setTimeout(window.histCommit, 0);
+    }
+  }, true);
+  setInterval(function () { dueSnapTake('customerDue'); dueSnapTake('myDue'); }, 1500);
+  function dueCompact(panel, keepRow) {
+    var trs = [].slice.call(panel.querySelectorAll('table.ledger tbody tr'));
+    var data = trs.map(function (tr) {
+      var n = tr.querySelector('.note-input'), a = tr.querySelector('.amount-input');
+      return { tr: tr, n: n ? n.value : '', a: a ? a.value : '' };
+    });
+    function empty(d) { return !String(d.n).trim() && !String(d.a).trim(); }
+    var last = -1; data.forEach(function (d, i) { if (!empty(d)) last = i; });
+    if (!data.slice(0, last).some(function (d) { return empty(d) && d.tr !== keepRow; })) return null;
+    var key = panel.getAttribute('data-section'), items = [];
+    data.forEach(function (d, i) { if (empty(d) && d.tr !== keepRow && i < last) { var sv = dueSnap[key] && dueSnap[key][i]; if (sv) items.push({ i: i, n: sv.n, a: sv.a }); } });
+    var kept = data.filter(function (d) { return !empty(d) || d.tr === keepRow; });
+    var newKeep = -1; kept.forEach(function (d, i) { if (d.tr === keepRow) newKeep = i; });
+    trs.forEach(function (tr, i) {
+      var d = kept[i] || { n: '', a: '' }, n = tr.querySelector('.note-input'), a = tr.querySelector('.amount-input');
+      if (n && !n.readOnly && n.value !== d.n) n.value = d.n;
+      if (a && !a.readOnly && a.value !== d.a) a.value = d.a;
+    });
+    try { var gd = sheetGlobal('growDueRows'); if (typeof gd === 'function') gd(); } catch (e) {}
+    try { var rc = sheetGlobal('recalc'); if (typeof rc === 'function') rc(); } catch (e) {}
+    try { var sa = sheetGlobal('scheduleAutoSave'); if (typeof sa === 'function') sa(); } catch (e) {}
+    setTimeout(dueRows, 0);
+    lastCompact = items.length ? { key: key, items: items } : null; lastRestore = null;
+    dueSnapTake(key, true);
+    return newKeep >= 0 ? trs[newKeep] : null;
+  }
+  document.addEventListener('focusout', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var panel = t.closest('.due-grid .panel[data-section="customerDue"], .due-grid .panel[data-section="myDue"]'); if (!panel) return;
+    var lb = document.getElementById('lockBadge'); if (lb && lb.classList.contains('show')) return;
+    var row = t.closest('tr'), to = e.relatedTarget, toRow = to && to.closest ? to.closest('tr') : null;
+    if (toRow && toRow === row) return;                             // moving inside the same row
+    var keepRow = toRow && panel.contains(toRow) ? toRow : null;
+    var field = to && to.classList ? (to.classList.contains('note-input') ? '.note-input' : to.classList.contains('amount-input') ? '.amount-input' : null) : null;
+    var moved = dueCompact(panel, keepRow);
+    if (moved && keepRow && moved !== keepRow && field) {           // the row you went to moved up: the cursor follows it
+      setTimeout(function () { var el = moved.querySelector(field); if (el) { el.focus(); try { el.select(); } catch (x) {} } }, 0);
+    }
+  }, true);
   setInterval(dueRows, 1500);
   addEventListener('resize', soon);
   addEventListener('load', function () {
