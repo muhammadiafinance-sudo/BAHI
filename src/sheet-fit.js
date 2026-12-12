@@ -1,0 +1,328 @@
+/* Fits every column of the hisab sheets to its longest number, so amounts are always shown in full.
+   Each table gets --amtw (widest amount) and --notew (widest name); CSS turns them into minimum widths. */
+(function () {
+  var cv = document.createElement('canvas').getContext('2d'), raf = 0, last = new WeakMap();
+  function width(list) {
+    if (!list.length) return 0;
+    var cs = getComputedStyle(list[0]); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var w = 0, i, v;
+    for (i = 0; i < list.length; i++) { v = list[i].value; if (v) w = Math.max(w, cv.measureText(v).width); }
+    var pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 10;
+    return w ? Math.ceil(w + pad) : 0;
+  }
+  function fit() {
+    raf = 0;
+    // column fitting is for the shop Daily Hisab (the sheet with the Account list); other sheets keep their layout
+    var on = !!document.querySelector('#ledgerGrid .panel[data-section="account"]');
+    document.documentElement.classList.toggle('sf-fit', on);
+    var tables = on ? document.querySelectorAll('table.ledger') : [];
+    for (var t = 0; t < tables.length; t++) {
+      var tb = tables[t];
+      var a = width(tb.querySelectorAll('.amount-input')), n = width(tb.querySelectorAll('.note-input'));
+      // Daily Cost: room for the small sum label + the total on one line
+      var cx = tb.querySelectorAll('td.has-cx');
+      if (cx.length) {
+        var w0 = 0; cv.font = '12px Lato, "Segoe UI", sans-serif';
+        for (var q = 0; q < cx.length; q++) {
+          var lb = cx[q].querySelector('.cx'), ip = cx[q].querySelector('.amount-input');
+          var cs0 = ip ? getComputedStyle(ip) : null, vw = 0;
+          if (cs0) { var f0 = cv.font; cv.font = cs0.fontWeight + ' ' + cs0.fontSize + ' ' + cs0.fontFamily; vw = cv.measureText(ip.value || '').width; cv.font = f0; }
+          w0 = Math.max(w0, (lb ? cv.measureText(lb.textContent).width + 12 : 0) + vw + 34);
+        }
+        a = Math.max(a, Math.ceil(w0));
+      }
+      var key = a + '|' + n;
+      if (last.get(tb) === key) continue;
+      last.set(tb, key);
+      tb.style.setProperty('--amtw', a ? a + 'px' : '0px');
+      tb.style.setProperty('--notew', n ? n + 'px' : '0px');
+      // the table claims the room it needs, so its grid column grows instead of squeezing the numbers
+      var row = tb.rows[0], need = 0;
+      if (row) for (var c = 0; c < row.cells.length; c++) {
+        var td = row.cells[c];
+        need += td.querySelector('.amount-input') ? Math.max(a, 84) : td.classList.contains('note-cell') ? Math.max(n, 90) : td.classList.contains('num') ? 0 : 90;
+      }
+      tb.style.minWidth = need ? need + 'px' : '';
+    }
+    if (on) fitGrids();
+    shrinkToFit(document.querySelectorAll('.ot-v,#pulseCommission,#pulseTotal,#pulseProfit'));
+  }
+  // each grid column is at least as wide as the widest table in it; the grid scrolls sideways if it must
+  var gridKey = new WeakMap();
+  function fitGrids() {
+    var grids = document.querySelectorAll('.ledger-grid');
+    for (var g = 0; g < grids.length; g++) {
+      var gr = grids[g], items = gr.children, mins = [];
+      for (var i = 0; i < items.length; i++) {
+        var m = 0, ts = items[i].querySelectorAll('table.ledger');
+        for (var k = 0; k < ts.length; k++) m = Math.max(m, parseFloat(ts[k].style.minWidth) || 0);
+        mins.push(Math.ceil(m + 4));
+      }
+      var key = mins.join(',') + '|' + innerWidth;
+      if (gridKey.get(gr) === key) continue;
+      gridKey.set(gr, key);
+      gr.style.gridTemplateColumns = '';
+      var n = getComputedStyle(gr).gridTemplateColumns.split(' ').filter(Boolean).length || 1, need = [];
+      for (i = 0; i < n; i++) need[i] = 0;
+      for (i = 0; i < mins.length; i++) need[i % n] = Math.max(need[i % n], mins[i]);
+      gr.style.gridTemplateColumns = need.map(function (x) { return 'minmax(' + x + 'px,1fr)'; }).join(' ');
+    }
+  }
+  // long totals: make the text smaller instead of cutting it off with "…"
+  function shrinkToFit(els) {
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], base = el.__fs || (el.__fs = parseFloat(getComputedStyle(el).fontSize));
+      if (!el.clientWidth) continue;
+      el.style.fontSize = base + 'px';
+      el.style.textOverflow = 'clip';
+      var fs = base;
+      var box = el.parentElement, room = function () {
+        var b = box.getBoundingClientRect(), cs = getComputedStyle(box);
+        return b.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+      };
+      while ((el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().left + el.scrollWidth > room() + 1) && fs > 11) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    }
+  }
+  // Daily Hisab: an Account balance that is the same as on the previous saved day (not updated yet)
+  // gets a soft red fill. Uses the sheet's own store, storageKey() and getPreviousSavedDate().
+  var prevAcc = { forDate: null, date: null, vals: null, busy: false };
+  function sheetGlobal(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }
+  function loadPrevAcc() {
+    var cd = sheetGlobal('currentDate'), gp = sheetGlobal('getPreviousSavedDate'), st = sheetGlobal('store'), sk = sheetGlobal('storageKey');
+    if (!cd || typeof gp !== 'function' || !st || typeof sk !== 'function' || prevAcc.busy || prevAcc.forDate === cd) return;
+    prevAcc.busy = true;
+    gp(cd).then(function (pd) {
+      if (!pd) return null;
+      return st.get(sk(pd)).then(function (rec) {
+        var v = rec && rec.value; if (typeof v === 'string') v = JSON.parse(v);
+        return { date: pd, vals: ((v && v.sections && v.sections.account) || []).map(function (r) { return r ? r.amt : ''; }) };
+      });
+    }).then(function (r) {
+      prevAcc = { forDate: cd, date: r ? r.date : null, vals: r ? r.vals : null, busy: false }; markAcc();
+    }, function () { prevAcc.busy = false; });
+  }
+  function markAcc() {
+    var ins = document.querySelectorAll('.panel[data-section="account"] .amount-input');
+    for (var i = 0; i < ins.length; i++) {
+      var inp = ins[i], td = inp.closest('td'), k = +inp.getAttribute('data-idx') - 1;
+      var p = prevAcc.vals && prevAcc.vals[k], c = String(inp.value || '').trim();
+      var same = c !== '' && p != null && String(p).trim() !== '' && parseFloat(c) === parseFloat(String(p).replace(/,/g, ''));
+      if (td) td.classList.toggle('acc-same', same);
+      if (same) inp.title = 'Same as ' + prevAcc.date + ': not changed'; else if (inp.title.indexOf('Same as ') === 0) inp.title = '';
+    }
+  }
+  function accCheck() {
+    if (!document.querySelector('.panel[data-section="account"] .amount-input')) return;
+    var cd = sheetGlobal('currentDate');
+    if (cd && cd !== prevAcc.forDate) { if (prevAcc.forDate) { prevAcc.vals = null; markAcc(); } loadPrevAcc(); }
+    else markAcc();
+  }
+  function soon() { if (!raf) raf = requestAnimationFrame(function () { fit(); accCheck(); }); }
+  function wrap(name) {
+    var f = window[name]; if (typeof f !== 'function' || f.__fit) return;
+    var w = function () { var r = f.apply(this, arguments); if (r && typeof r.then === 'function') r.then(soon, soon); else soon(); return r; };
+    w.__fit = true; window[name] = w;
+  }
+  document.addEventListener('input', soon, true);
+  document.addEventListener('focusin', function () { setTimeout(soon, 0); }, true);
+  document.addEventListener('focusout', function () { setTimeout(soon, 30); }, true);
+  document.addEventListener('change', soon, true);
+  // The mouse wheel scrolls the whole page, even with the cursor over the Add / Shopon / Modina / Cost boxes.
+  // Alt + wheel scrolls inside a box; typing, arrow keys and touch still move inside it as before.
+  addEventListener('wheel', function (e) {
+    if (e.altKey || e.ctrlKey || !e.deltaY || !e.target.closest) return;
+    var box = e.target.closest('.ledger-scroll');
+    if (!box) return;
+    e.preventDefault();
+    var k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
+    (document.scrollingElement || document.documentElement).scrollBy(0, e.deltaY * k);
+  }, { passive: false });
+  addEventListener('wheel', function (e) {
+    if (!e.altKey || !e.target.closest) return;
+    var box = e.target.closest('.ledger-scroll');
+    if (!box) return;
+    e.preventDefault();
+    box.scrollTop += (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 40 : 1);
+  }, { passive: false });
+  // DBBL top row: ‹ › change the day; ⋮ opens Save / Backup / Restore
+  function stepDay(n) {
+    var i = document.getElementById('hisabDate'); if (!i || !i.value || i.disabled) return;
+    var p = i.value.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + n);
+    i.value = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    i.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('#dayPrev,#dayNext,#menuBtn,.tb-item') : null;
+    var pop = document.getElementById('menuPop'), btn = document.getElementById('menuBtn');
+    if (e.target.closest && e.target.closest('.hx-day')) {   // the green "Today" pill jumps to today
+      var hd = document.getElementById('hisabDate'), n = new Date(), td = new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      if (hd && hd.value !== td && !hd.disabled) { hd.value = td; hd.dispatchEvent(new Event('change', { bubbles: true })); }
+      return;
+    }
+    if (t && t.id === 'dayPrev') return stepDay(-1);
+    if (t && t.id === 'dayNext') return stepDay(1);
+    if (t && t.id === 'menuBtn') { var open = pop.hidden; pop.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); return; }
+    if (pop && !pop.hidden && (!e.target.closest('#tbMenu') || (t && t.classList.contains('tb-item')))) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var pop = document.getElementById('menuPop');
+    if (e.key === 'Escape' && pop && !pop.hidden) { pop.hidden = true; document.getElementById('menuBtn').focus(); }
+  });
+  // Daily Cost: a sum like 5000+6000+1000 is kept. The box shows the total (what all totals use) and the
+  // sum in small text above it; clicking the box brings the sum back for editing. Saved as row.f next to row.amt.
+  function isCostAmt(el) { return el && el.matches && el.matches('.amount-input[data-section="cost"]'); }
+  function hasOps(v) { return /\d\s*[+\-]\s*\.?\d/.test(String(v || '')); }
+  function cxLabel(inp) {
+    var td = inp.closest('td'); if (!td) return;
+    var l = td.querySelector('.cx'), ex = inp.dataset.expr || '';
+    if (!ex || document.activeElement === inp) { if (l) l.remove(); td.classList.remove('has-cx'); return; }
+    if (!l) { l = document.createElement('span'); l.className = 'cx'; td.appendChild(l); }
+    l.textContent = ex.replace(/([+\-])/g, ' $1 '); td.classList.add('has-cx');
+  }
+  function cxAll() { [].forEach.call(document.querySelectorAll('.amount-input[data-section="cost"]'), cxLabel); }
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (isCostAmt(t) && t.dataset.expr && !t.readOnly) { t.value = t.dataset.expr; cxLabel(t); try { t.select(); } catch (x) {} }
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    var t = e.target; if (!isCostAmt(t)) return;
+    if (hasOps(t.value)) t.dataset.expr = t.value.replace(/\s+/g, ''); else delete t.dataset.expr;
+    setTimeout(function () { cxLabel(t); }, 0);
+  }, true);
+  function wrapState() {
+    var g = window.gatherState, a = window.applyState;
+    if (typeof g === 'function' && !g.__cx) {
+      var wg = function () {
+        var st = g.apply(this, arguments);
+        try {
+          var rows = st && st.sections && st.sections.cost;
+          if (rows) [].forEach.call(document.querySelectorAll('.amount-input[data-section="cost"]'), function (inp) {
+            var r = rows[+inp.dataset.idx - 1]; if (!r) return;
+            var ex = document.activeElement === inp && hasOps(inp.value) ? inp.value.replace(/\s+/g, '') : (inp.dataset.expr || '');
+            var ev = ex && typeof window.evalSum === 'function' ? window.evalSum(ex) : null;
+            if (ev) { r.f = ex; r.amt = String(ev.value); }      // the saved amount is always the plain total
+          });
+        } catch (e) {}
+        return st;
+      };
+      wg.__cx = true; window.gatherState = wg;
+    }
+    if (typeof a === 'function' && !a.__cx) {
+      var wa = function (st) {
+        var r = a.apply(this, arguments);
+        try {
+          var rows = (st && st.sections && st.sections.cost) || [];
+          [].forEach.call(document.querySelectorAll('.amount-input[data-section="cost"]'), function (inp) {
+            var row = rows[+inp.dataset.idx - 1];
+            if (row && row.f) inp.dataset.expr = row.f; else delete inp.dataset.expr;
+          });
+          cxAll();
+        } catch (e) {}
+        return r;
+      };
+      wa.__cx = true; for (var k in a) wa[k] = a[k]; window.applyState = wa;
+    }
+  }
+  // Daily Hisab: Shopon / Modina columns are filled from the Shopon / Modina pages for the open date.
+  // Those rows are marked auto (read-only, kept on top); amounts typed by hand stay below them. A day whose
+  // columns were already typed by hand (and has no auto rows) is left alone, so nothing is counted twice.
+  function smRows(key) { return [].slice.call(document.querySelectorAll('.amount-input[data-section="' + key + '"]')); }
+  function syncSmColumns() {
+    var cd = sheetGlobal('currentDate'), ready = sheetGlobal('dayReady');
+    if (!cd || !ready || !smRows('shopon').length) return;
+    var lb = document.getElementById('lockBadge'); if (lb && lb.classList.contains('show')) return;
+    var day = null; try { day = window.parent && window.parent.__smDay && window.parent.__smDay(cd); } catch (e) { return; }
+    if (!day) return;
+    var changed = false;
+    if (day === 'off') {                // Shopon / Modina pages switched off: unlock rows they filled before
+      ['shopon', 'modina'].forEach(function (key) { smRows(key).forEach(function (inp) { if (inp.dataset.auto === '1') { delete inp.dataset.auto; inp.readOnly = false; inp.title = ''; changed = true; } }); });
+      if (changed) { var sa0 = sheetGlobal('scheduleAutoSave'); try { if (typeof sa0 === 'function') sa0(); } catch (e) {} }
+      return;
+    }
+    ['shopon', 'modina'].forEach(function (key) {
+      var ins = smRows(key); if (!ins.length) return;
+      var ae = document.activeElement; if (ae && ins.indexOf(ae) >= 0 && !ae.readOnly) return;     // never while typing there
+      var hasAuto = ins.some(function (i) { return i.dataset.auto === '1'; });
+      var manual = ins.filter(function (i) { return i.dataset.auto !== '1' && String(i.value).trim() !== ''; }).map(function (i) { return i.value; });
+      if (!hasAuto && manual.length && day[key].length) return;     // typed by hand before: keep as it is
+      var autos = day[key].map(function (e) { return String(Math.round(e.amount * 100) / 100); });
+      var rows = autos.map(function (v) { return { v: v, auto: true }; }).concat(manual.map(function (v) { return { v: v, auto: false }; }));
+      ins.forEach(function (inp, i) {
+        var r = rows[i] || { v: '', auto: false }, wasAuto = inp.dataset.auto === '1';
+        if (inp.value !== r.v || wasAuto !== r.auto) {
+          inp.value = r.v; changed = true;
+          if (r.auto) { inp.dataset.auto = '1'; inp.readOnly = true; inp.title = 'From the ' + (key === 'shopon' ? 'Shopon' : 'Modina') + ' page (change it there)'; }
+          else { delete inp.dataset.auto; if (wasAuto) inp.readOnly = false; inp.title = ''; }
+        }
+      });
+    });
+    if (changed) {
+      var rc = sheetGlobal('recalc'), sa = sheetGlobal('scheduleAutoSave'), us = sheetGlobal('updateScrollRows');
+      try { if (typeof rc === 'function') rc(); if (typeof us === 'function') us(); if (typeof sa === 'function') sa(); } catch (e) {}
+    }
+  }
+  // keep the auto mark when the day is saved and loaded again
+  function wrapSmState() {
+    var g = window.gatherState, a = window.applyState;
+    if (typeof g === 'function' && !g.__sm) {
+      var wg = function () {
+        var st = g.apply(this, arguments);
+        try { ['shopon', 'modina'].forEach(function (key) { var rows = st.sections && st.sections[key]; if (!rows) return; smRows(key).forEach(function (inp) { var r = rows[+inp.dataset.idx - 1]; if (r && inp.dataset.auto === '1') r.auto = 1; }); }); } catch (e) {}
+        return st;
+      };
+      wg.__sm = true; for (var k in g) wg[k] = g[k]; window.gatherState = wg;
+    }
+    if (typeof a === 'function' && !a.__sm) {
+      var wa = function (st) {
+        var r = a.apply(this, arguments);
+        try { ['shopon', 'modina'].forEach(function (key) { var rows = (st && st.sections && st.sections[key]) || []; smRows(key).forEach(function (inp) { var row = rows[+inp.dataset.idx - 1]; if (row && row.auto) { inp.dataset.auto = '1'; inp.readOnly = true; } else if (inp.dataset.auto) { delete inp.dataset.auto; inp.readOnly = false; } }); }); } catch (e) {}
+        setTimeout(syncSmColumns, 50);
+        return r;
+      };
+      wa.__sm = true; for (var j in a) wa[j] = a[j]; window.applyState = wa;
+    }
+  }
+  setInterval(syncSmColumns, 2000);
+
+  // Customers Will Pay / I Will Pay: 15 rows shown; every filled row (and the box being typed in) stays
+  // visible, and the + button under each list adds 5 more rows.
+  var DUE_BASE = 15, dueExtra = { customerDue: 0, myDue: 0 };
+  function dueRows() {
+    ['customerDue', 'myDue'].forEach(function (key) {
+      var panel = document.querySelector('.panel[data-section="' + key + '"]'); if (!panel) return;
+      var trs = [].slice.call(panel.querySelectorAll('table.ledger tbody tr')); if (!trs.length) return;
+      var last = 0, ae = document.activeElement;
+      trs.forEach(function (tr, i) {
+        var filled = [].some.call(tr.querySelectorAll('input,textarea'), function (x) { return String(x.value).trim() !== ''; });
+        if (filled || (ae && tr.contains(ae))) last = i + 1;
+      });
+      var show = Math.min(trs.length, Math.max(DUE_BASE + dueExtra[key], last + 1));
+      trs.forEach(function (tr, i) { var h = i >= show; if (tr.hidden !== h) tr.hidden = h; });
+      var btn = panel.querySelector('.due-plus');
+      if (!btn) {
+        btn = document.createElement('button'); btn.type = 'button'; btn.className = 'due-plus';
+        btn.setAttribute('aria-label', 'Add more rows');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add rows</span>';
+        btn.addEventListener('click', function () {
+          dueExtra[key] += 5; dueRows();
+          var first = [].filter.call(panel.querySelectorAll('table.ledger tbody tr'), function (tr) { return !tr.hidden; })
+            .find(function (tr) { return ![].some.call(tr.querySelectorAll('input,textarea'), function (x) { return String(x.value).trim() !== ''; }); });
+          var inp = first && first.querySelector('.note-input'); if (inp) inp.focus();
+        });
+        panel.appendChild(btn);
+      }
+      btn.hidden = show >= trs.length;
+    });
+  }
+  document.addEventListener('focusin', function () { setTimeout(dueRows, 0); }, true);
+  setInterval(dueRows, 1500);
+  addEventListener('resize', soon);
+  addEventListener('load', function () {
+    wrapState();
+    wrapSmState();
+    dueRows();
+    ['loadForDate', 'applyState', 'recalc'].forEach(wrap);
+    soon();
+    setInterval(soon, 2000);   // cheap safety net for values set without an event
+  });
+})();

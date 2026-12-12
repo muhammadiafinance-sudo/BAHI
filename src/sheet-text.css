@@ -1,0 +1,255 @@
+/* Bigger, Excel-like text in every cell of the hisab sheets (added by build.py). */
+html body table.ledger td input,html body table.ledger td textarea,
+html body table.ledger.pin-tbl td input{font-size:20px!important;line-height:1.3!important;font-weight:400;color:#1c1f1d;padding-top:5px!important;padding-bottom:5px!important}
+html body table.ledger td input.amount-input,html body table.ledger td textarea.amount-input,
+html body table.ledger.pin-tbl td input.amount-input,html body table.ledger.pin-tbl td input.x-auto{font-family:'Lato','Calibri','Segoe UI',system-ui,-apple-system,Arial,sans-serif!important;font-size:20px!important;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:0}
+html body table.ledger td.note-cell input,html body table.ledger td.note-cell input.fixed-note{font-size:18px!important}
+html body table.ledger td.num{font-size:13px!important}
+html body table.ledger td textarea{min-height:34px}
+
+/* ---- columns grow with the numbers (shop Daily Hisab; sheet-fit.js adds html.sf-fit) ---- */
+html.sf-fit body table.ledger{table-layout:fixed}
+html.sf-fit body table.ledger tr:has(> td.note-cell) > td:has(> .amount-input){width:max(var(--amtw,0px),84px)}
+html.sf-fit body table.ledger td .amount-input,html.sf-fit body table.ledger td .note-input{width:100%;min-width:0;text-overflow:clip}
+html.sf-fit body .ledger-grid{overflow-x:auto}
+
+/* ---- minimal, clean section heads: white, a coloured dot, a quiet total ---- */
+html body .panel[data-section] .panel-head:not(#z){background:#fff!important;border-bottom:1px solid #ecece7!important;box-shadow:none!important}
+html body .panel[data-section] .panel-head:not(#z) h3{white-space:nowrap;color:#1c1f1d!important;font-weight:600!important;font-size:15px!important;display:flex;align-items:center;gap:9px}
+html body .panel[data-section] .panel-head:not(#z) h3::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--hc,#9a9f9b);flex:none}
+html body .panel[data-section] .panel-head:not(#z) h3 span{color:#9a9f9b!important}
+html body .panel[data-section] .panel-head:not(#z){display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:3px 8px;min-height:66px;box-sizing:border-box;padding-top:8px!important;padding-bottom:8px!important}
+html body .panel[data-section] .panel-head:not(#z) .total{flex:none;margin-left:auto;color:#1c1f1d!important;background:#f3f3ef!important;border-radius:999px!important;padding:3px 10px!important;font-family:'Lato','Calibri','Segoe UI',system-ui,sans-serif!important;font-size:15px!important;font-weight:600!important}
+
+/* ---- account names: Excel-style fill, a different light colour for each account ---- */
+html body .panel[data-section="account"] table.ledger tbody tr td.note-cell:not(#z){background:#f7f7f5!important;border-right:1px solid #d9d9d9!important;border-bottom:1px solid #d9d9d9!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(1) td.note-cell:not(#z){background:#e2efda!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(2) td.note-cell:not(#z){background:#ddebf7!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(3) td.note-cell:not(#z){background:#fce4d6!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(4) td.note-cell:not(#z){background:#fff2cc!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(5) td.note-cell:not(#z){background:#ede7f6!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(6) td.note-cell:not(#z){background:#dff0f0!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(7) td.note-cell:not(#z){background:#f8e1e7!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(8) td.note-cell:not(#z){background:#e7e6e6!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(9) td.note-cell:not(#z){background:#d9e1f2!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(10) td.note-cell:not(#z){background:#eaf1dd!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(11) td.note-cell:not(#z){background:#fbe5d6!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(12) td.note-cell:not(#z){background:#def0fb!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(13) td.note-cell:not(#z){background:#f2dcdb!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(14) td.note-cell:not(#z){background:#e4dfec!important}
+html body .panel[data-section="account"] table.ledger tbody tr:nth-child(15) td.note-cell:not(#z){background:#d8f0e6!important}
+html body .panel[data-section="account"] table.ledger tbody tr td.note-cell:not(#z) input{color:#1c1f1d!important;font-weight:600!important;background:transparent!important;caret-color:#1c1f1d;padding-left:10px!important}
+html body .panel[data-section="account"] table.ledger tbody tr:hover td.note-cell:not(#z){filter:brightness(.96)}
+html body .panel[data-section="account"] table.ledger tbody tr:has(input:focus) td.note-cell:not(#z){filter:brightness(.92)}
+
+/* ---- no SL (serial number) column in any sheet ---- */
+html body table.ledger td.num:not(#z),html body table.ledger th.num:not(#z){display:none!important}
+
+/* ---- scroll boxes (Add, Shopon, Modina, Daily Cost) scroll without a visible scrollbar ---- */
+html body .ledger-scroll{scrollbar-width:none;-ms-overflow-style:none}
+html body .ledger-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ---- same text sizes in both sheets (DBBL matched to the shop Daily Hisab) ---- */
+html body .pulse-item .pk{font-size:11px!important}
+html body .pulse-item .pv{font-size:16.8px!important;font-weight:800!important}
+html body .out-card .k:not(#z){font-size:11.5px!important;font-weight:700!important;letter-spacing:.6px;text-transform:uppercase}
+html body .out-card .v:not(#z){font-size:20px!important;font-weight:800!important}
+html body #hisabDate{font-size:13px!important;font-weight:700!important}
+
+/* ===== DBBL Daily Hisab: one clean top row, ⋮ menu, columns that end on one line ===== */
+html body .dbbl .tb.pulse-bar{position:sticky;top:0;z-index:30;background:rgba(251,251,249,.97);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid #ecece7}
+html body .dbbl .tb-inner{max-width:1680px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+html body .dbbl .tb-title{margin:0;font-size:17px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;color:#1c1f1d}
+html body .dbbl .tb-date{display:inline-flex;align-items:center;gap:4px}
+html body .dbbl .tb-ic{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;border:1px solid #e4e4df;border-radius:8px;background:#fff;color:#1c1f1d;cursor:pointer;box-shadow:none;flex:none}
+html body .dbbl .tb-ic:hover{background:#f3f3ef}
+html body .dbbl .tb-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .dbbl .tb-dots svg{fill:currentColor;stroke:none;width:18px;height:18px}
+html body .dbbl #hisabDate{height:32px;padding:0 8px;border:1px solid #e4e4df;border-radius:8px;background:#fff;font-size:13px!important;font-weight:700!important}
+html body .dbbl .tb-stats{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+html body .dbbl .tb-stats .pulse-item{gap:5px}
+html body .dbbl .tb-stats .pulse-item .pk{font-size:11px!important;color:#8a8f8b}
+html body .dbbl .tb-stats .pulse-item .pv{font-size:13.5px!important;font-weight:700!important}
+html body .dbbl .pulse-badge{margin-left:0;font-size:12px;padding:3px 10px}
+html body .dbbl .tb-gap{flex:1 1 0;min-width:0}
+html body .dbbl .save-status{font-size:12px}
+html body .dbbl .tb-cloud{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#f3f3ef;color:#4a4f4b;white-space:nowrap}
+html body .dbbl .tb-cloud.ok{background:#e9f3e3;color:#2d6b4f}
+html body .dbbl .tb-cloud.warn{background:#fbf3d9;color:#7a5600}
+html body .dbbl .tb-cloud.bad{background:#fbece9;color:#a8321f}
+html body .dbbl button.act.tb-clear{padding:6px 12px;font-size:13px;border-radius:8px}
+html body .dbbl .tb-menu{position:relative;flex:none}
+html body .dbbl .tb-pop{position:absolute;right:0;top:40px;z-index:40;min-width:220px;padding:6px;background:#fff;border:1px solid #e4e4df;border-radius:12px;box-shadow:0 14px 40px rgba(28,31,29,.18);display:flex;flex-direction:column;gap:2px;animation:tbPop .16s ease-out}
+html body .dbbl .tb-pop[hidden]{display:none}
+@keyframes tbPop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+html body .dbbl button.act.tb-item{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#1c1f1d;font-size:14px;font-weight:500;text-align:left;box-shadow:none;transform:none}
+html body .dbbl button.act.tb-item:hover{background:#f3f3ef;box-shadow:none}
+html body .dbbl button.act.tb-item svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body .dbbl .topgrid{margin:14px 0 14px;gap:12px}
+html body .dbbl .single-box{padding:10px 14px}
+@media (max-width:640px){html body .dbbl .tb-inner{padding:8px 10px;gap:8px 10px}html body .dbbl .tb-title{font-size:15px;width:100%}html body .dbbl .tb-gap{display:none}}
+@media (min-width:761px){
+  html body .dbbl .ledger-grid{align-items:stretch}
+  html body .dbbl .ledger-grid > .col{display:flex;flex-direction:column}
+  html body .dbbl .ledger-grid > .col > .panel:last-child{flex:1 1 auto}
+  html body .dbbl .ledger-grid > .col[data-col="dp"]{contain:size;min-height:0}
+  html body .dbbl #pinPanel{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  html body .dbbl .pin-scroll{flex:1 1 0;min-height:0;overflow-y:auto}
+  html body .dbbl .pin-tbl thead th{position:sticky;top:0;z-index:1;background:#fafaf8}
+}
+html body .pin-tbl thead th:first-child{display:none}
+html body .pin-tbl td.pn{width:30%}
+@media (min-width:761px){
+  html body .dbbl .tb-inner{flex-wrap:nowrap;gap:12px}
+  html body .dbbl .tb-stats{flex-wrap:nowrap;gap:12px;min-width:0}
+  html body .dbbl .tb-stats .pulse-item{white-space:nowrap}
+  html body .dbbl .tb-cloud{min-width:0;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+  html body .dbbl .save-status{min-width:0;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:1100px) and (min-width:761px){html body .dbbl .tb-stats .pulse-item .pk{display:none}html body .dbbl .tb-stats .pulse-item:nth-child(1) .pv::before{content:"Comm ";font-size:11px;font-weight:400;color:#8a8f8b}html body .dbbl .tb-stats .pulse-item:nth-child(2) .pv::before{content:"Exp ";font-size:11px;font-weight:400;color:#8a8f8b}html body .dbbl .tb-stats .pulse-item:nth-child(3) .pv::before{content:"Cnt ";font-size:11px;font-weight:400;color:#8a8f8b}}
+@media (max-width:600px){html body .dbbl .tb-title{display:none}}
+
+/* ---- Daily Hisab: Account balance not changed since the previous day = soft red fill ---- */
+html body .panel[data-section="account"] table.ledger td.acc-same:not(#z){background:#fde4e1!important;box-shadow:inset 0 0 0 1px #f5c2bb}
+html body .panel[data-section="account"] table.ledger td.acc-same:not(#z) input{background:transparent!important;color:#1c1f1d!important}
+
+/* ---- printed "Customers Will Pay" / "I Will Pay" as small tables: Name | Sum | Amount + Total ---- */
+html body .print-due-tbl{width:100%;border-collapse:collapse;table-layout:auto;font-size:inherit;line-height:1.25;margin-top:.4mm}
+html body .print-due-tbl th,html body .print-due-tbl td{border:.2mm solid #c9d3cd;padding:.3mm .6mm;vertical-align:top}
+html body .print-due-tbl thead th{background:#eef4f0;color:#0f6b4e;font-weight:800;font-size:.85em;text-transform:uppercase;letter-spacing:0}
+html body .print-due-tbl .pdn{text-align:left;overflow-wrap:break-word;word-break:normal}
+html body .print-due-tbl td.pde{text-align:right;color:#6b756f;font-size:.92em;overflow-wrap:normal;word-break:normal}
+html body .print-due-tbl th.pde,html body .print-due-tbl th.pda{text-align:right}
+html body .print-due-tbl td.pda{text-align:right;font-weight:700;white-space:nowrap}
+html body .print-due-tbl tfoot td{border-top:.35mm solid #0f6b4e;font-weight:800;color:#12281f;background:#f6f9f7}
+html body .print-due-tbl tr{break-inside:avoid}
+
+/* ===================== Daily Hisab redesign (mockup) ===================== */
+/* formula box and the duplicate totals strip are gone: the cards below show the same figures */
+html body #pulseBar:not(#z){display:none!important}
+html body #hsBack:not(#z){display:none!important}
+/* toolbar */
+html body header.hs-top:not(#z){gap:10px;padding-top:10px;padding-bottom:10px}
+html body .hx-date:not(#z){gap:6px;background:transparent;border:0;box-shadow:none}
+html body .hx-date .hx-pv:not(#z),html body .hx-date .hx-nx:not(#z){width:40px;height:40px;border-radius:50%;border:1px solid #e4e7e5;background:#fff;color:#1c1f1d;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+html body .hx-date #hisabDate:not(#y){height:40px;border-radius:12px;border:1px solid #e4e7e5;background:#fff;padding:0 12px;font-size:15px!important;font-weight:600!important}
+html body .hx-date .hx-day:not(#z){display:inline-flex;align-items:center;height:36px;padding:0 18px;border-radius:999px;background:#1f9d55;color:#fff!important;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px -4px #1f9d55;position:static;transform:none}
+html body .search-pill:not(#z){height:44px;border-radius:999px;background:#fff;border:1px solid #e4e7e5;box-shadow:none}
+html body .search-filter:not(#z){height:44px;border-radius:12px;border:1px solid #e4e7e5;background:#fff;font-weight:600;padding:0 12px}
+html body #hsInfo:not(#z),html body #menuBtn:not(#z){width:44px;height:44px;border-radius:50%;border:1px solid #e4e7e5;background:#fff;box-shadow:none}
+/* summary cards with icons */
+html body .out-text:not(#z){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;border:0!important;padding:4px 0 14px!important;background:transparent!important}
+html body .out-text .ot-item:not(#z){display:grid!important;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;margin:0!important;padding:14px 16px!important;border-radius:18px!important;border:1px solid transparent!important;min-width:0}
+html body .out-text .ot-item:not(#z)::before{content:"";grid-row:1/3;width:48px;height:48px;border-radius:50%;background-repeat:no-repeat;background-position:center;background-size:24px}
+html body .out-text .ot-item:not(#z) .ot-k{grid-column:2;font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:#1c1f1d!important}
+html body .out-text .ot-item:not(#z) .ot-v{grid-column:2;font-size:22px;font-weight:800!important;color:#1c1f1d!important;font-family:'Lato','Segoe UI',system-ui,sans-serif!important;line-height:1.15}
+html body .out-text .ot-item:nth-child(1):not(#z){background:#eaf7ee!important;border-color:#cfe9d7!important}
+html body .out-text .ot-item:nth-child(1):not(#z)::before{background-color:#1f9d55;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2z%22/%3E%3Cpath d=%22M3 7l12-4 2 4%22/%3E%3Ccircle cx=%2216.5%22 cy=%2214%22 r=%221.2%22 fill=%22white%22/%3E%3C/svg%3E")}
+html body .out-text .ot-item:nth-child(2):not(#z){background:#e8f1fd!important;border-color:#cfe0f8!important}
+html body .out-text .ot-item:nth-child(2):not(#z)::before{background-color:#2563eb;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%228%22/%3E%3Cpath d=%22M12 8v8M8 12h8%22/%3E%3C/svg%3E")}
+html body .out-text .ot-item:nth-child(3):not(#z){background:#f3ecfd!important;border-color:#e2d4f8!important}
+html body .out-text .ot-item:nth-child(3):not(#z)::before{background-color:#7c3aed;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 7h12l-3-3M17 17H5l3 3%22/%3E%3C/svg%3E")}
+html body .out-text .ot-item:nth-child(4):not(#z){background:#fff3e6!important;border-color:#fbdcb8!important}
+html body .out-text .ot-item:nth-child(4):not(#z)::before{background-color:#f08c1a;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 17l6-6 4 4 7-7%22/%3E%3Cpath d=%22M14 8h6v6%22/%3E%3C/svg%3E")}
+html body .out-text .ot-item:nth-child(5):not(#z){background:#fdeced!important;border-color:#f6cfd2!important}
+html body .out-text .ot-item:nth-child(5):not(#z)::before{background-color:#e0344a;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z%22/%3E%3C/svg%3E")}
+html body .out-text .ot-item.state-short:not(#z) .ot-v{color:#d0243a!important}
+@media(max-width:1100px){html body .out-text:not(#z){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){html body .out-text:not(#z){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html body .out-text .ot-item:not(#z){grid-template-columns:40px minmax(0,1fr);padding:10px 12px!important}html body .out-text .ot-item:not(#z)::before{width:38px;height:38px;background-size:19px}html body .out-text .ot-item:not(#z) .ot-v{font-size:18px}}
+/* column heads: coloured total chips */
+html body .panel[data-section] .panel-head:not(#z) .total{background:#f1f3f2!important}
+@supports (background:color-mix(in srgb,red 10%,white)){html body .panel[data-section] .panel-head:not(#z) .total{background:color-mix(in srgb,var(--hc,#9a9f9b) 16%,white)!important;color:color-mix(in srgb,var(--hc,#1c1f1d) 75%,black)!important}}
+html body .ledger-grid .panel:not(#z){border-radius:16px;overflow:hidden}
+/* Cash Add (green) + Remarks (blue) */
+html body .remark-row.two:not(#z){gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+html body .cashadd-box:not(#z){position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 18px 12px 82px!important;border:0!important;border-radius:16px!important;background:linear-gradient(135deg,#1f9d55,#137a3f)!important;box-shadow:0 8px 20px -12px #137a3f;min-height:72px}
+html body .cashadd-box:not(#z)::before{content:"";position:absolute;left:20px;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:rgba(255,255,255,.18) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 3h6l-2 4h-2z%22/%3E%3Cpath d=%22M6 11a6 6 0 0112 0v6a4 4 0 01-4 4h-4a4 4 0 01-4-4z%22/%3E%3Cpath d=%22M12 12v6M10 13.5h3a1.3 1.3 0 010 2.5h-2a1.3 1.3 0 000 2.5h3%22/%3E%3C/svg%3E") no-repeat center/26px}
+html body .cashadd-box .cashadd-input:not(#z){text-align:left!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;padding:2px 0!important}
+html body .cashadd-box .ca-amt:not(#z){font-size:20px!important;font-weight:800!important}
+html body .cashadd-box .ca-note:not(#z){font-size:13px!important}
+html body .cashadd-box .cashadd-input:not(#z)::placeholder{color:rgba(255,255,255,.85)}
+html body .remark-row.two .single-remark:not(.cashadd-box):not(#z){position:relative;border:1px solid #cfe0f8!important;border-radius:16px!important;background:#eaf3fe!important;padding:0!important;min-height:72px}
+html body #globalRemark:not(#z){background:transparent!important;border:0!important;box-shadow:none!important;min-height:70px;padding:22px 18px 12px 70px!important;font-size:16px!important;color:#1c1f1d}
+html body #globalRemark:not(#z)::placeholder{color:#2563eb;font-weight:800;font-size:20px}
+html body .remark-row.two .single-remark:not(.cashadd-box):not(#z)::before{content:"";position:absolute;left:20px;top:16px;width:38px;height:38px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12l4-4 4 2 3-2 4 1 5 3%22/%3E%3Cpath d=%22M6 8l-4 4 6 6 2-2M22 12l-6 6-3-3%22/%3E%3Cpath d=%22M9 13l3 3M11 11l3 3%22/%3E%3C/svg%3E") no-repeat center/34px;pointer-events:none}
+@media(max-width:700px){html body .remark-row.two:not(#z){grid-template-columns:1fr}}
+/* Customer Will Pay (green) / I Will Pay (red) cards */
+html body .due-grid .panel[data-section]:not(#z){border-radius:16px;overflow:hidden}
+html body .due-grid .panel[data-section="customerDue"] .panel-head:not(#z):not(#y){background:#e7f5ea!important;border-bottom:1px solid #cfe9d7!important}
+html body .due-grid .panel[data-section="myDue"] .panel-head:not(#z):not(#y){background:#fdeaec!important;border-bottom:1px solid #f6cfd2!important}
+html body .due-grid .panel[data-section="customerDue"] .panel-head:not(#z):not(#y) h3::before{width:22px;height:22px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%231f7a46%22%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223.5%22/%3E%3Ccircle cx=%2217%22 cy=%229%22 r=%222.6%22/%3E%3Cpath d=%22M2 20c0-4 3.2-6 7-6s7 2 7 6zM15 20c0-2.3-.8-4-2.2-5.2 3.9-.6 8.2.8 8.2 5.2z%22/%3E%3C/svg%3E") no-repeat center/contain}
+html body .due-grid .panel[data-section="myDue"] .panel-head:not(#z):not(#y) h3::before{width:20px;height:20px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23d63031%22%3E%3Cpath d=%22M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z%22/%3E%3C/svg%3E") no-repeat center/contain}
+html body .due-grid .panel[data-section="myDue"] .panel-head:not(#z):not(#y) h3{color:#c0392b!important}
+html body .due-grid .panel[data-section="customerDue"] .panel-head:not(#z):not(#y) .total{background:#c9ecd3!important;color:#145c33!important;font-size:17px!important;padding:4px 14px!important}
+html body .due-grid .panel[data-section="myDue"] .panel-head:not(#z):not(#y) .total{background:#f9c9ce!important;color:#a3202f!important;font-size:17px!important;padding:4px 14px!important}
+html body .due-grid .panel[data-section="customerDue"] .note-input:not(#z){color:#1d4ed8!important}
+html body .due-grid .panel[data-section="myDue"] table.ledger tbody tr:not(#z) td{background:#fffafa}
+html body .due-grid .panel[data-section="customerDue"] table.ledger tbody tr:not(#z) td{background:#fbfefb}
+html body .due-grid table.ledger td.row-sum:not(#z){font-weight:800;color:#145c33;font-size:17px;text-align:right;padding-right:10px}
+html body .due-grid .panel[data-section="myDue"] table.ledger td.row-sum:not(#z){color:#a3202f}
+/* footer bar */
+html body #hxStatus:not(#z){background:#f3faf5;border-top:1px solid #dcefe2;color:#1c1f1d}
+html body #hxStatus .hx-tip:not(#z),html body #hxHelpBtn:not(#z){display:none!important}
+html body #hxStatus:not(#z)::before{content:"Mohammadia Hisab  ·  Powered by Cloud";order:-1;white-space:nowrap;padding-left:26px;font-weight:600;font-size:13px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%231f9d55%22%3E%3Cpath d=%22M7 19a5 5 0 01-.9-9.9A6 6 0 0117.6 8 4.5 4.5 0 0118 19z%22/%3E%3C/svg%3E") no-repeat left center/18px}
+html body #hxStatus:not(#z)::after{content:"Your Data is Safe & Secure";order:3;margin-left:14px;white-space:nowrap;padding-left:24px;font-weight:600;font-size:13px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z%22 fill=%22%231f9d55%22/%3E%3Cpath d=%22M8.5 12l2.5 2.5 4.5-5%22 stroke=%22white%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") no-repeat left center/18px}
+html body #hxStatus .hx-st-cell:not(#z){order:2;margin-left:auto;color:#5b6b63;font-size:12px}
+@media(max-width:640px){html body #hxStatus:not(#z)::after{display:none}html body #hxStatus:not(#z)::before{content:"Mohammadia Hisab"}}
+
+/* ===== black text everywhere in the sheet, clear active box, Daily Cost sums ===== */
+html body #app :is(input,textarea,select,.ot-k,.ot-v,.panel-head h3,.panel-head h3 span,.panel-head .total,td.row-sum,label,.search-summary,.hx-name):not(#z):not(#y){color:#111!important}
+html body #app input::placeholder,html body #app textarea::placeholder{color:#5a5a5a!important}
+html body .due-grid .panel[data-section] .panel-head:not(#z):not(#y) h3,html body .due-grid .panel[data-section] .panel-head:not(#z):not(#y) .total{color:#111!important}
+html body .due-grid .panel[data-section] .note-input:not(#z):not(#y),html body .due-grid table.ledger td.row-sum:not(#z):not(#y){color:#111!important}
+html body #globalRemark:not(#z)::placeholder{color:#111!important}
+html body .hx-date .hx-day:not(#z):not(#y){background:#d9f2e1;color:#111!important;box-shadow:none}
+html body .cashadd-box:not(#z):not(#y){background:#e3f4e8!important;box-shadow:none;border:1px solid #c6e6cf!important}
+html body .cashadd-box:not(#z):not(#y)::before{background-color:#1f9d55}
+html body .cashadd-box .cashadd-input:not(#z):not(#y){color:#111!important}
+html body .cashadd-box .cashadd-input:not(#z):not(#y)::placeholder{color:#111!important}
+html body #hxStatus:not(#z),html body #hxStatus .hx-st-cell:not(#z){color:#111!important}
+html body .out-text .ot-item.state-short:not(#z) .ot-v{color:#111!important}
+/* the box being typed in is unmistakable */
+html body table.ledger td:has(> .cell-input:focus):not(#z){box-shadow:inset 0 0 0 2px #1f9d55!important;background:#f2fbf5!important}
+html body table.ledger tr:has(.cell-input:focus) td.num:not(#z){background:#d9f2e1!important}
+html body .cell-input:focus:not(#z){outline:none!important;caret-color:#1f9d55}
+html body .cell-input.hx-err:not(#z),html body td:has(> .cell-input.hx-err):not(#z){background:#fdecea!important}
+/* Daily Cost: the typed sum in small text above the total */
+html body table.ledger td.has-cx:not(#z){position:relative}
+html body table.ledger td.has-cx .cx{position:absolute;left:8px;top:50%;transform:translateY(-50%);max-width:calc(100% - 16px);font-size:12px;line-height:1.1;color:#333;background:#f1f3f2;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:'Lato','Segoe UI',system-ui,sans-serif}
+
+/* Shopon / Modina rows filled from the Shopon / Modina pages (read-only) */
+html body .panel[data-section="shopon"] table.ledger td:has(> .amount-input[data-auto="1"]):not(#z),
+html body .panel[data-section="modina"] table.ledger td:has(> .amount-input[data-auto="1"]):not(#z){background:#eef5fd!important}
+html body .panel[data-section="shopon"] .amount-input[data-auto="1"]:not(#z),html body .panel[data-section="modina"] .amount-input[data-auto="1"]:not(#z){cursor:default}
+
+/* + button under Customers Will Pay / I Will Pay */
+html body .due-grid .panel .due-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin:0;border:0;border-top:1px dashed #cfd8d2;background:#fbfdfb;color:#111;font:700 14px/1 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+html body .due-grid .panel .due-plus:hover{background:#eef7f0}
+html body .due-grid .panel[data-section="myDue"] .due-plus{background:#fffafa}
+html body .due-grid .panel[data-section="myDue"] .due-plus:hover{background:#fdeef0}
+html body .due-grid .panel .due-plus[hidden],html body .due-grid table.ledger tbody tr[hidden]{display:none!important}
+
+/* ===== print sheet: tighter, fits better; "Total Cash = 7,47,570/-" close together =====
+   (inside @media print so the sheet's one-page fitting measures with these sizes) */
+@media print{
+  .print-head.has-dues{grid-template-columns:minmax(0,1.3fr) minmax(0,1.15fr) minmax(0,1.3fr)!important;column-gap:5mm!important;margin-bottom:3mm!important;padding-bottom:2mm!important}
+  .print-head.has-dues .print-title{font-size:12.5pt!important;line-height:1.15!important}
+  .print-head.has-dues .print-sub{font-size:9pt!important;margin-top:1mm!important}
+  .print-head.has-dues .print-date{font-size:9pt!important;margin-top:1.5mm!important;padding:1mm 3.5mm!important;white-space:nowrap}
+  .print-head.has-dues .print-sub{white-space:nowrap;font-size:8.5pt!important}
+  .print-head.has-dues .print-due{font-size:7pt!important}
+  .print-due-h{margin-bottom:.5mm!important}
+  .print-due-tbl{width:100%;border-collapse:collapse;line-height:1.2}
+  .print-due-tbl th,.print-due-tbl td{border:.2mm solid #c9d3cd;padding:.25mm .7mm;vertical-align:top}
+  .print-due-tbl thead th{background:#eef4f0!important;color:#0f6b4e!important;font-weight:800;font-size:.85em;text-transform:uppercase}
+  .print-due-tbl .pdn{text-align:left}
+  .print-due-tbl td.pde{text-align:right;color:#555!important;font-size:.9em}
+  .print-due-tbl th.pde,.print-due-tbl th.pda,.print-due-tbl td.pda{text-align:right}
+  .print-due-tbl td.pda{font-weight:700;white-space:nowrap}
+  .print-due-tbl tfoot td{border-top:.35mm solid #0f6b4e;font-weight:800;background:#f6f9f7!important}
+  .print-cash-card{display:flex!important;justify-content:flex-start!important;align-items:baseline!important;gap:3mm!important;width:max-content!important;max-width:100%;margin:0 0 3mm!important;padding:1.8mm 6mm!important;border-radius:2mm!important}
+  .print-cash-card .pc-label{font-size:12pt!important;letter-spacing:.03em!important}
+  .print-cash-card .pc-amount{font-size:15pt!important;color:#111!important}
+  .print-table th,.print-table td{padding-top:1.1mm!important;padding-bottom:1.1mm!important}
+  .print-summary{margin-top:3mm!important}
+}
