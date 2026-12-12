@@ -63,6 +63,9 @@ EDITS = [
      "  {key:'customerDue', label:'Customers Will Pay', flow:'neutral', placement:'ledger', col:7, note:true,  count:60, notePH:'Name', amtPH:'0', expr:true},   // 15 shown, + adds more"),
     ("  {key:'myDue',       label:'I Will Pay',         flow:'neutral', placement:'ledger', col:8, note:true,  count:15, notePH:'Name', amtPH:'0', expr:true},",
      "  {key:'myDue',       label:'I Will Pay',         flow:'neutral', placement:'ledger', col:8, note:true,  count:60, notePH:'Name', amtPH:'0', expr:true},   // 15 shown, + adds more"),
+    # Commission gets a Note column on the left, like Add and Daily Cost
+    ("  {key:'commission', label:'Commission',     flow:'neutral', placement:'ledger', col:2, note:false, count:10, amtPH:'0'},   // fixed: all 10 inputs always visible",
+     "  {key:'commission', label:'Commission',     flow:'neutral', placement:'ledger', col:2, note:true,  count:10, notePH:'Note', amtPH:'0'},   // fixed: all 10 rows visible; note on the left"),
 ]
 
 

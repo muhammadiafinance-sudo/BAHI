@@ -285,6 +285,20 @@
   }
   setInterval(syncSmColumns, 2000);
 
+  // Daily Hisab: the Add box is sized so Commission ends on the same line as the other columns. Fonts, new
+  // rows, wider columns or a new day can change the heights later, so check it and re-size when it is off.
+  function alignAddBox() {
+    var cp = document.querySelector('.panel[data-section="commission"]'), mp = document.querySelector('.panel[data-section="modina"]');
+    var ap = document.querySelector('.panel[data-section="add"]');
+    if (!cp || !mp || !ap || !mp.offsetHeight) return;
+    if (Math.abs(mp.getBoundingClientRect().top - ap.getBoundingClientRect().top) > 4) return;   // not side by side (phone)
+    if (Math.abs(cp.getBoundingClientRect().bottom - mp.getBoundingClientRect().bottom) > 2) {
+      var us = sheetGlobal('updateScrollRows'); try { if (typeof us === 'function') us(); } catch (e) {}
+    }
+  }
+  setInterval(alignAddBox, 1000);
+  addEventListener('resize', function () { setTimeout(alignAddBox, 50); });
+
   // Customers Will Pay / I Will Pay: 15 rows shown; every filled row (and the box being typed in) stays
   // visible, and the + button under each list adds 5 more rows.
   var DUE_BASE = 15, dueExtra = { customerDue: 0, myDue: 0 };
