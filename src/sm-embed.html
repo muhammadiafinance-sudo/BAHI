@@ -9,7 +9,8 @@
     partners:function(){try{return state.partners.slice()}catch(e){return[]}},
     totals:function(p){try{return totals(p)}catch(e){return null}},
     entries:function(){try{return state.entries}catch(e){return[]}},
-    loaded:function(){try{return loaded}catch(e){return false}}
+    loaded:function(){try{return loaded}catch(e){return false}},
+    settings:function(){try{return state.settings||{}}catch(e){return{}}}
   };
   addEventListener('load',function(){
     var r=window.render;

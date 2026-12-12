@@ -216,3 +216,8 @@ html body .cell-input.hx-err:not(#z),html body td:has(> .cell-input.hx-err):not(
 /* Daily Cost: the typed sum in small text above the total */
 html body table.ledger td.has-cx:not(#z){position:relative}
 html body table.ledger td.has-cx .cx{position:absolute;left:8px;top:50%;transform:translateY(-50%);max-width:calc(100% - 16px);font-size:12px;line-height:1.1;color:#333;background:#f1f3f2;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:'Lato','Segoe UI',system-ui,sans-serif}
+
+/* Shopon / Modina rows filled from the Shopon / Modina pages (read-only) */
+html body .panel[data-section="shopon"] table.ledger td:has(> .amount-input[data-auto="1"]):not(#z),
+html body .panel[data-section="modina"] table.ledger td:has(> .amount-input[data-auto="1"]):not(#z){background:#eef5fd!important}
+html body .panel[data-section="shopon"] .amount-input[data-auto="1"]:not(#z),html body .panel[data-section="modina"] .amount-input[data-auto="1"]:not(#z){cursor:default}

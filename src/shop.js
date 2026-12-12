@@ -208,6 +208,19 @@
     el.textContent = t; el.hidden = !t; el.className = 'sp-smst' + (warn ? ' bad' : ' ok'); el.title = t;
   }
   setInterval(smStatus, 2000);
+  // For the Daily Hisab sheet: money sent to Shopon / Modina on a date (same amount SM counts as "Sent").
+  // Returns null while the Shopon/Modina data is not loaded, so the sheet changes nothing.
+  window.__smDay = function (date) {
+    var a = smApi(); if (!a || !a.loaded() || window.__smErr) return null;
+    var st = a.settings ? a.settings() : {}, chg = st.chargeToPartner !== false, out = { shopon: [], modina: [] };
+    var ents = a.entries().filter(function (e) { return e.type === 'send' && e.date === date; })
+      .sort(function (x, y) { return (x.ts || 0) - (y.ts || 0); });
+    ['shopon', 'modina'].forEach(function (k) {
+      var p = partnerName(k);
+      ents.forEach(function (e) { if (e.partner === p) out[k].push({ amount: (+e.amount || 0) + (chg ? (+e.charge || 0) : 0), number: e.number || '' }); });
+    });
+    return out;
+  };
   window.shopSm = function (act) {
     var w = smWin(); if (!w) return;
     try {

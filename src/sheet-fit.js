@@ -223,9 +223,65 @@
       wa.__cx = true; for (var k in a) wa[k] = a[k]; window.applyState = wa;
     }
   }
+  // Daily Hisab: Shopon / Modina columns are filled from the Shopon / Modina pages for the open date.
+  // Those rows are marked auto (read-only, kept on top); amounts typed by hand stay below them. A day whose
+  // columns were already typed by hand (and has no auto rows) is left alone, so nothing is counted twice.
+  function smRows(key) { return [].slice.call(document.querySelectorAll('.amount-input[data-section="' + key + '"]')); }
+  function syncSmColumns() {
+    var cd = sheetGlobal('currentDate'), ready = sheetGlobal('dayReady');
+    if (!cd || !ready || !smRows('shopon').length) return;
+    var lb = document.getElementById('lockBadge'); if (lb && lb.classList.contains('show')) return;
+    var day = null; try { day = window.parent && window.parent.__smDay && window.parent.__smDay(cd); } catch (e) { return; }
+    if (!day) return;
+    var changed = false;
+    ['shopon', 'modina'].forEach(function (key) {
+      var ins = smRows(key); if (!ins.length) return;
+      var ae = document.activeElement; if (ae && ins.indexOf(ae) >= 0 && !ae.readOnly) return;     // never while typing there
+      var hasAuto = ins.some(function (i) { return i.dataset.auto === '1'; });
+      var manual = ins.filter(function (i) { return i.dataset.auto !== '1' && String(i.value).trim() !== ''; }).map(function (i) { return i.value; });
+      if (!hasAuto && manual.length && day[key].length) return;     // typed by hand before: keep as it is
+      var autos = day[key].map(function (e) { return String(Math.round(e.amount * 100) / 100); });
+      var rows = autos.map(function (v) { return { v: v, auto: true }; }).concat(manual.map(function (v) { return { v: v, auto: false }; }));
+      ins.forEach(function (inp, i) {
+        var r = rows[i] || { v: '', auto: false }, wasAuto = inp.dataset.auto === '1';
+        if (inp.value !== r.v || wasAuto !== r.auto) {
+          inp.value = r.v; changed = true;
+          if (r.auto) { inp.dataset.auto = '1'; inp.readOnly = true; inp.title = 'From the ' + (key === 'shopon' ? 'Shopon' : 'Modina') + ' page (change it there)'; }
+          else { delete inp.dataset.auto; if (wasAuto) inp.readOnly = false; inp.title = ''; }
+        }
+      });
+    });
+    if (changed) {
+      var rc = sheetGlobal('recalc'), sa = sheetGlobal('scheduleAutoSave'), us = sheetGlobal('updateScrollRows');
+      try { if (typeof rc === 'function') rc(); if (typeof us === 'function') us(); if (typeof sa === 'function') sa(); } catch (e) {}
+    }
+  }
+  // keep the auto mark when the day is saved and loaded again
+  function wrapSmState() {
+    var g = window.gatherState, a = window.applyState;
+    if (typeof g === 'function' && !g.__sm) {
+      var wg = function () {
+        var st = g.apply(this, arguments);
+        try { ['shopon', 'modina'].forEach(function (key) { var rows = st.sections && st.sections[key]; if (!rows) return; smRows(key).forEach(function (inp) { var r = rows[+inp.dataset.idx - 1]; if (r && inp.dataset.auto === '1') r.auto = 1; }); }); } catch (e) {}
+        return st;
+      };
+      wg.__sm = true; for (var k in g) wg[k] = g[k]; window.gatherState = wg;
+    }
+    if (typeof a === 'function' && !a.__sm) {
+      var wa = function (st) {
+        var r = a.apply(this, arguments);
+        try { ['shopon', 'modina'].forEach(function (key) { var rows = (st && st.sections && st.sections[key]) || []; smRows(key).forEach(function (inp) { var row = rows[+inp.dataset.idx - 1]; if (row && row.auto) { inp.dataset.auto = '1'; inp.readOnly = true; } else if (inp.dataset.auto) { delete inp.dataset.auto; inp.readOnly = false; } }); }); } catch (e) {}
+        setTimeout(syncSmColumns, 50);
+        return r;
+      };
+      wa.__sm = true; for (var j in a) wa[j] = a[j]; window.applyState = wa;
+    }
+  }
+  setInterval(syncSmColumns, 2000);
   addEventListener('resize', soon);
   addEventListener('load', function () {
     wrapState();
+    wrapSmState();
     ['loadForDate', 'applyState', 'recalc'].forEach(wrap);
     soon();
     setInterval(soon, 2000);   // cheap safety net for values set without an event
