@@ -56,6 +56,13 @@ EDITS = [
      "    else if(e.key === 'Enter' && !e.shiftKey && items.length){\n      e.preventDefault(); e.stopImmediatePropagation();\n      const t = target; pick(items[activeIdx >= 0 ? activeIdx : 0].name); toAmount(t);\n    }\n    else if(e.key === 'Tab' && activeIdx >= 0){\n      e.preventDefault(); e.stopPropagation(); pick(items[activeIdx].name);\n    }"),
     ("  window.addEventListener('scroll', hide, true);\n  window.addEventListener('resize', hide);\n\n  loadHistory();",
      '  // a note box: Enter (no suggestion open) goes straight to the amount box of the same row\n  function toAmount(t){\n    if(!t) return;\n    const a = document.querySelector(`.amount-input[data-section="${t.dataset.section}"][data-idx="${t.dataset.idx}"]`);\n    if(a && !a.readOnly){ a.focus(); if(a.select) a.select(); }\n  }\n  document.addEventListener(\'keydown\', e=>{\n    if(e.key !== \'Enter\' || e.shiftKey || e.ctrlKey || e.altKey || !isTarget(e.target)) return;\n    if(box && box.classList.contains(\'show\')) return;\n    e.preventDefault(); e.stopImmediatePropagation(); remember(e.target.value, \'z\'); toAmount(e.target);\n  }, true);\n  window.addEventListener(\'scroll\', hide, true);\n  window.addEventListener(\'resize\', hide);\n\n  loadHistory();'),
+    # Print: "Total Cash = 7,47,570/-"; Customers Will Pay / I Will Pay hold up to 60 rows (15 shown, + adds more)
+    ("  cashAmountEl.textContent = cashSign + '৳' + Math.abs(cashCountTotal).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});",
+     "  cashAmountEl.textContent = '= ' + cashSign + Math.abs(cashCountTotal).toLocaleString('en-IN',{maximumFractionDigits:2}) + '/-';   // printed as: Total Cash = 7,47,570/-"),
+    ("  {key:'customerDue', label:'Customers Will Pay', flow:'neutral', placement:'ledger', col:7, note:true,  count:15, notePH:'Name', amtPH:'0', expr:true},",
+     "  {key:'customerDue', label:'Customers Will Pay', flow:'neutral', placement:'ledger', col:7, note:true,  count:60, notePH:'Name', amtPH:'0', expr:true},   // 15 shown, + adds more"),
+    ("  {key:'myDue',       label:'I Will Pay',         flow:'neutral', placement:'ledger', col:8, note:true,  count:15, notePH:'Name', amtPH:'0', expr:true},",
+     "  {key:'myDue',       label:'I Will Pay',         flow:'neutral', placement:'ledger', col:8, note:true,  count:60, notePH:'Name', amtPH:'0', expr:true},   // 15 shown, + adds more"),
 ]
 
 

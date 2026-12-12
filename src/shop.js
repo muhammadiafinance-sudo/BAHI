@@ -9,10 +9,12 @@
    ============================================================ */
 (function () {
   'use strict';
+  // Shopon / Modina pages are switched off (their data stays in Firebase, untouched)
+  var SM_ON = false;
   var S = { page: 'dash', days: [], byDate: {}, sel: null, range: 14, metric: 'profit', loading: false, started: false, smReady: false };
   try { var _m = localStorage.getItem('mh_shop_metric'); if (_m) S.metric = _m; } catch (e) {}
   var TITLES = {
-    dash: ['Dashboard', 'Daily hisab, Shopon and Modina at a glance'],
+    dash: ['Dashboard', 'Daily hisab at a glance'],
     daily: ['Daily Hisab', 'The shop sheet · saved to the cloud one day at a time'],
     shopon: ['Shopon', 'Money sent and payments received'],
     modina: ['Modina', 'Money sent and payments received']
@@ -167,6 +169,7 @@
   function balTxt(v) { return v > 0.005 ? { w: 'Due', c: 'neg', t: '-৳' + cmp(v) } : v < -0.005 ? { w: 'Advance', c: 'pos', t: '+৳' + cmp(-v) } : { w: 'Settled', c: '', t: '৳0' }; }
   function renderPartners() {
     var a = smApi(), box = g('spPartners');
+    if (!box || !SM_ON) return;
     var err = window.__smErr;
     if (err) { box.innerHTML = '<div class="sp-empty">' + esc(err) + '</div>'; return; }
     if (!a || !a.loaded()) { box.innerHTML = '<div class="sp-empty">Loading partners…</div>'; return; }
@@ -211,6 +214,7 @@
   // For the Daily Hisab sheet: money sent to Shopon / Modina on a date (same amount SM counts as "Sent").
   // Returns null while the Shopon/Modina data is not loaded, so the sheet changes nothing.
   window.__smDay = function (date) {
+    if (!SM_ON) return 'off';
     var a = smApi(); if (!a || !a.loaded() || window.__smErr) return null;
     var st = a.settings ? a.settings() : {}, chg = st.chargeToPartner !== false, out = { shopon: [], modina: [] };
     var ents = a.entries().filter(function (e) { return e.type === 'send' && e.date === date; })
@@ -285,7 +289,7 @@
   window.startShopApp = function () {
     if (!S.started) {
       S.started = true;
-      startSm();
+      if (SM_ON) startSm();
       var st = dailyStore(); if (st && st.onChange) st.onChange(function () { if (S.page === 'dash') load(); });
       setInterval(function () { if (S.page === 'dash' && !document.hidden) load(); }, 60000);
       var dl = g('spDate');
@@ -295,7 +299,7 @@
     var mini = '1'; try { mini = localStorage.getItem('mh_shop_mini') || '1'; } catch (e) {}
     applyMini(mini === '1');
     var p = 'dash'; try { p = localStorage.getItem('mh_shop_page') || 'dash'; } catch (e) {}
-    if (!TITLES[p]) p = 'dash';
+    if (!TITLES[p] || (!SM_ON && (p === 'shopon' || p === 'modina'))) p = 'dash';
     shopGo(p);
   };
 })();

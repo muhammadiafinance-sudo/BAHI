@@ -221,3 +221,35 @@ html body table.ledger td.has-cx .cx{position:absolute;left:8px;top:50%;transfor
 html body .panel[data-section="shopon"] table.ledger td:has(> .amount-input[data-auto="1"]):not(#z),
 html body .panel[data-section="modina"] table.ledger td:has(> .amount-input[data-auto="1"]):not(#z){background:#eef5fd!important}
 html body .panel[data-section="shopon"] .amount-input[data-auto="1"]:not(#z),html body .panel[data-section="modina"] .amount-input[data-auto="1"]:not(#z){cursor:default}
+
+/* + button under Customers Will Pay / I Will Pay */
+html body .due-grid .panel .due-plus{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin:0;border:0;border-top:1px dashed #cfd8d2;background:#fbfdfb;color:#111;font:700 14px/1 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+html body .due-grid .panel .due-plus:hover{background:#eef7f0}
+html body .due-grid .panel[data-section="myDue"] .due-plus{background:#fffafa}
+html body .due-grid .panel[data-section="myDue"] .due-plus:hover{background:#fdeef0}
+html body .due-grid .panel .due-plus[hidden],html body .due-grid table.ledger tbody tr[hidden]{display:none!important}
+
+/* ===== print sheet: tighter, fits better; "Total Cash = 7,47,570/-" close together =====
+   (inside @media print so the sheet's one-page fitting measures with these sizes) */
+@media print{
+  .print-head.has-dues{grid-template-columns:minmax(0,1.3fr) minmax(0,1.15fr) minmax(0,1.3fr)!important;column-gap:5mm!important;margin-bottom:3mm!important;padding-bottom:2mm!important}
+  .print-head.has-dues .print-title{font-size:12.5pt!important;line-height:1.15!important}
+  .print-head.has-dues .print-sub{font-size:9pt!important;margin-top:1mm!important}
+  .print-head.has-dues .print-date{font-size:9pt!important;margin-top:1.5mm!important;padding:1mm 3.5mm!important;white-space:nowrap}
+  .print-head.has-dues .print-sub{white-space:nowrap;font-size:8.5pt!important}
+  .print-head.has-dues .print-due{font-size:7pt!important}
+  .print-due-h{margin-bottom:.5mm!important}
+  .print-due-tbl{width:100%;border-collapse:collapse;line-height:1.2}
+  .print-due-tbl th,.print-due-tbl td{border:.2mm solid #c9d3cd;padding:.25mm .7mm;vertical-align:top}
+  .print-due-tbl thead th{background:#eef4f0!important;color:#0f6b4e!important;font-weight:800;font-size:.85em;text-transform:uppercase}
+  .print-due-tbl .pdn{text-align:left}
+  .print-due-tbl td.pde{text-align:right;color:#555!important;font-size:.9em}
+  .print-due-tbl th.pde,.print-due-tbl th.pda,.print-due-tbl td.pda{text-align:right}
+  .print-due-tbl td.pda{font-weight:700;white-space:nowrap}
+  .print-due-tbl tfoot td{border-top:.35mm solid #0f6b4e;font-weight:800;background:#f6f9f7!important}
+  .print-cash-card{display:flex!important;justify-content:flex-start!important;align-items:baseline!important;gap:3mm!important;width:max-content!important;max-width:100%;margin:0 0 3mm!important;padding:1.8mm 6mm!important;border-radius:2mm!important}
+  .print-cash-card .pc-label{font-size:12pt!important;letter-spacing:.03em!important}
+  .print-cash-card .pc-amount{font-size:15pt!important;color:#111!important}
+  .print-table th,.print-table td{padding-top:1.1mm!important;padding-bottom:1.1mm!important}
+  .print-summary{margin-top:3mm!important}
+}

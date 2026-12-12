@@ -234,6 +234,11 @@
     var day = null; try { day = window.parent && window.parent.__smDay && window.parent.__smDay(cd); } catch (e) { return; }
     if (!day) return;
     var changed = false;
+    if (day === 'off') {                // Shopon / Modina pages switched off: unlock rows they filled before
+      ['shopon', 'modina'].forEach(function (key) { smRows(key).forEach(function (inp) { if (inp.dataset.auto === '1') { delete inp.dataset.auto; inp.readOnly = false; inp.title = ''; changed = true; } }); });
+      if (changed) { var sa0 = sheetGlobal('scheduleAutoSave'); try { if (typeof sa0 === 'function') sa0(); } catch (e) {} }
+      return;
+    }
     ['shopon', 'modina'].forEach(function (key) {
       var ins = smRows(key); if (!ins.length) return;
       var ae = document.activeElement; if (ae && ins.indexOf(ae) >= 0 && !ae.readOnly) return;     // never while typing there
@@ -278,10 +283,44 @@
     }
   }
   setInterval(syncSmColumns, 2000);
+
+  // Customers Will Pay / I Will Pay: 15 rows shown; every filled row (and the box being typed in) stays
+  // visible, and the + button under each list adds 5 more rows.
+  var DUE_BASE = 15, dueExtra = { customerDue: 0, myDue: 0 };
+  function dueRows() {
+    ['customerDue', 'myDue'].forEach(function (key) {
+      var panel = document.querySelector('.panel[data-section="' + key + '"]'); if (!panel) return;
+      var trs = [].slice.call(panel.querySelectorAll('table.ledger tbody tr')); if (!trs.length) return;
+      var last = 0, ae = document.activeElement;
+      trs.forEach(function (tr, i) {
+        var filled = [].some.call(tr.querySelectorAll('input,textarea'), function (x) { return String(x.value).trim() !== ''; });
+        if (filled || (ae && tr.contains(ae))) last = i + 1;
+      });
+      var show = Math.min(trs.length, Math.max(DUE_BASE + dueExtra[key], last + 1));
+      trs.forEach(function (tr, i) { var h = i >= show; if (tr.hidden !== h) tr.hidden = h; });
+      var btn = panel.querySelector('.due-plus');
+      if (!btn) {
+        btn = document.createElement('button'); btn.type = 'button'; btn.className = 'due-plus';
+        btn.setAttribute('aria-label', 'Add more rows');
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add rows</span>';
+        btn.addEventListener('click', function () {
+          dueExtra[key] += 5; dueRows();
+          var first = [].filter.call(panel.querySelectorAll('table.ledger tbody tr'), function (tr) { return !tr.hidden; })
+            .find(function (tr) { return ![].some.call(tr.querySelectorAll('input,textarea'), function (x) { return String(x.value).trim() !== ''; }); });
+          var inp = first && first.querySelector('.note-input'); if (inp) inp.focus();
+        });
+        panel.appendChild(btn);
+      }
+      btn.hidden = show >= trs.length;
+    });
+  }
+  document.addEventListener('focusin', function () { setTimeout(dueRows, 0); }, true);
+  setInterval(dueRows, 1500);
   addEventListener('resize', soon);
   addEventListener('load', function () {
     wrapState();
     wrapSmState();
+    dueRows();
     ['loadForDate', 'applyState', 'recalc'].forEach(wrap);
     soon();
     setInterval(soon, 2000);   // cheap safety net for values set without an event
