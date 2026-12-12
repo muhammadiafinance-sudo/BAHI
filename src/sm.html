@@ -750,6 +750,18 @@ function fullText(p){
 }
 // Copy a day for Excel: one line per money-sent entry, the number on the left and the full amount sent on the
 // right, separated by a tab so Excel puts them in two columns. A blank number stays an empty cell. Nothing else.
+// Clear one day: deletes every entry of this partner on that day (after asking), with Undo.
+async function clearDay(d){
+  if(!cur||!d)return;
+  const ids=new Set(state.entries.filter(e=>e.partner===cur&&e.date===d.date).map(e=>e.id));
+  if(!ids.size)return toast('Nothing to clear on this day');
+  const sent=state.entries.filter(e=>ids.has(e.id)&&e.type==='send').reduce((a,e)=>a+effect(e),0);
+  const ok=await ask(`Delete all ${ids.size} entr${ids.size===1?'y':'ies'} of ${cur} on ${dayName(d.date)}?\nSent ${tk(sent)}. You can undo right after.`,{ok:'Clear day',danger:true});
+  if(!ok)return;
+  const removed=state.entries.filter(e=>ids.has(e.id));
+  state.entries=state.entries.filter(e=>!ids.has(e.id));save();render();
+  toast(`Cleared ${removed.length} from ${dayName(d.date)}`,()=>{state.entries=state.entries.concat(removed);save();render();toast('Brought back')});
+}
 function copyExcel(d){
   const lines=d.items.filter(e=>e.type==='send').map(e=>(e.number||'')+'\t'+(Math.round(e.amount*100)/100));
   if(!lines.length)return toast('No money sent on this day');
@@ -1111,7 +1123,7 @@ function renderDays(){
   const start=Math.max(0,shownDays.length-120),last=shownDays.length-1;
   $('list').innerHTML=(start?'<p class="hint" style="padding:8px 14px;margin:0">Showing the latest 120 days. Use the date filter for older days.</p>':'')+'<div class="days">'+shownDays.slice(start).map((d,k)=>{const i=start+k,o=bal(d.open),c=bal(d.close);return `<section class="day${(last-i)%2?' alt':''}"${last-i<6?' data-a':''}>
     <div class="dh"><div class="dd"><b>${dayName(d.date)}</b><small>${d.items.length} entr${d.items.length>1?'ies':'y'}</small></div>
-      <div class="dbtns"><button class="copy xl" type="button" data-xlday="${i}" aria-label="Copy for Excel: number and amount" title="Copy for Excel (number · amount)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span class="bl"> Excel</span></button><button class="copy" type="button" data-copyday="${i}" aria-label="Copy this day" title="Copy">⧉<span class="bl"> Copy</span></button><button class="copy share" type="button" data-shareday="${i}" aria-label="Share this day as image" title="Share">↗<span class="bl"> Share</span></button></div></div>
+      <div class="dbtns"><button class="copy xl" type="button" data-xlday="${i}" aria-label="Copy for Excel: number and amount" title="Copy for Excel (number · amount)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span class="bl"> Excel</span></button><button class="copy" type="button" data-copyday="${i}" aria-label="Copy this day" title="Copy">⧉<span class="bl"> Copy</span></button><button class="copy share" type="button" data-shareday="${i}" aria-label="Share this day as image" title="Share">↗<span class="bl"> Share</span></button><button class="copy clr" type="button" data-clrday="${i}" aria-label="Clear all entries of this day" title="Clear this day"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="bl"> Clear</span></button></div></div>
     <div class="colh"><span>Number</span><span>Note</span><span>Amount</span><span>Balance</span></div>
     ${d.shown.map(e=>rowHtml(e,d.after[e.id])).join('')}
     <div class="df"><span>Sent today <b>${tk(d.sent)}</b></span><span>${d.recv?'Received today <b class="green">'+tk(d.recv)+'</b>':'&nbsp;'}</span>
@@ -1397,7 +1409,7 @@ document.querySelectorAll('#dlgEntry .seg button').forEach(b=>b.onclick=()=>setT
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='dlgAsk')d.close()}));
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-prof],[data-full],[data-edit],[data-rm],[data-read],[data-new],[data-copyday],[data-shareday],[data-xlday]');if(!t)return;
+  const t=e.target.closest('[data-prof],[data-full],[data-edit],[data-rm],[data-read],[data-new],[data-copyday],[data-shareday],[data-xlday],[data-clrday]');if(!t)return;
   const ds=t.dataset;
   if(ds.prof!==undefined)return setProfile(ds.prof);
   if(ds.full!==undefined){const txt=fullText(ds.full);return showText('Statement · '+ds.full,txt)}
@@ -1405,6 +1417,7 @@ document.addEventListener('click',e=>{
   if(ds.new!==undefined)return openEntry(null,ds.new);
   if(ds.rm!==undefined)return removePartner(+ds.rm);
   if(ds.shareday!==undefined)return shareDay(+ds.shareday);
+  if(ds.clrday!==undefined){const d=shownDays[+ds.clrday];if(d)clearDay(d);return}
   if(ds.xlday!==undefined){const d=shownDays[+ds.xlday];if(d)copyExcel(d);return}
   if(ds.copyday!==undefined){const d=shownDays[+ds.copyday];if(d)copyText(dayText(cur,d));return}
   if(ds.read!==undefined){const ta=document.querySelector(`[data-paste="${CSS.escape(ds.read)}"]`);if(!ta.value.trim())return toast('Paste the WhatsApp message in the box first');const v=ta.value;ta.value='';return openPaste(ds.read,v)}
