@@ -83,20 +83,21 @@ PIN_OLD = """    <table class="ledger pin-tbl"><thead><tr><th style="width:28px"
 # Pin rows live in their own scroll box, so the Pin column ends on the same line as the others
 PIN_NEW = """    <div class="ledger-scroll pin-scroll"><table class="ledger pin-tbl"><thead><tr><th style="width:28px"></th><th class="l" style="width:28%">Pin No.</th><th style="width:24%">Amount</th><th style="width:22%">Incent.</th><th>Total</th></tr></thead><tbody>${p}</tbody></table></div>`;"""
 
-# Internal Cash Withdrawal and Extra Cash In swap places; Internal Deposit / Withdrawal both 15 rows;
-# Cash Count has one row per banknote (৳1000 … ৳1) for the pieces × note = amount count (see sheet-fit.js)
+# Column 3: Internal Cash Deposit, Extra Cash In, Extra Cash Exit; column 4: Internal Cash Withdrawal, Cash Count.
+# Boxes that grow hold up to 100 rows; sheet-fit.js shows only the rows that fit and opens the next one when the last is filled.
+# Extra Cash In / Exit show 5 rows (more only if a saved day already has data there).
 SEC_OLD = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:13},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:4, note:true,  count:10},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:6},"
-SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:3, note:true,  count:26},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:4, note:true,  count:15},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:13},   // one row per note ৳1000 … ৳1 (pieces × note = amount), then 3 rows for a combined amount typed by hand"
+SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',    flow:'in',      col:3, note:true,  count:100},\n  {key:'extraIn',            label:'Extra Cash In',            flow:'in',      col:3, note:true,  count:26},\n  {key:'extraOut',           label:'Extra Cash Exit',          flow:'out',     col:3, note:true,  count:10},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal', flow:'out',     col:4, note:true,  count:100},\n  {key:'cashCount',          label:'Cash Count',               flow:'neutral', col:4, note:false, count:13},   // one row per note ৳1000 … ৳1 (pieces × note = amount), plus 3 Combined rows typed by hand"
 
-# Cash Deposit / Withdrawal get enough real rows to reach the shared bottom line (no empty space under the last row)
+# Cash Deposit / Withdrawal: up to 100 rows; only the rows that fit the box are shown until they are filled (sheet-fit.js)
 CD_OLD = "  {key:'cashDeposit',        label:'Cash Deposit',            flow:'in',      col:1, note:true,  count:30},\n  {key:'cashWithdrawal',     label:'Cash Withdrawal',         flow:'out',     col:2, note:true,  count:30},"
-CD_NEW = "  {key:'cashDeposit',        label:'Cash Deposit',            flow:'in',      col:1, note:true,  count:43},\n  {key:'cashWithdrawal',     label:'Cash Withdrawal',         flow:'out',     col:2, note:true,  count:43},"
+CD_NEW = "  {key:'cashDeposit',        label:'Cash Deposit',            flow:'in',      col:1, note:true,  count:100},\n  {key:'cashWithdrawal',     label:'Cash Withdrawal',         flow:'out',     col:2, note:true,  count:100},"
 
 # DSR / Pin captions without arrow symbols
 ARROW_EDITS = [('<h3>DSR<small>→ Cash Deposit</small>', '<h3>DSR<small>adds to Cash Deposit</small>'), ('<h3>Pin<small>→ Cash Withdrawal (Amount + Incentive)</small>', '<h3>Pin<small>adds to Cash Withdrawal (Amount + Incentive)</small>')]
 
-# Pin: enough real rows to fill its box to the shared bottom line
-PINROWS_EDITS = [('const PIN_ROWS = 33;', 'const PIN_ROWS = 40;')]
+# Pin: up to 100 rows, shown the same way as Cash Deposit
+PINROWS_EDITS = [('const PIN_ROWS = 33;', 'const PIN_ROWS = 100;')]
 
 # Plain status text, no emoji
 TICK_EDITS = [("'Auto-saved ✓' : 'Saved ✓'", "'Auto-saved' : 'Saved'"), ('Backup downloaded ✓', 'Backup downloaded'), (' day(s) ✓`', ' day(s)`')]

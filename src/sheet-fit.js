@@ -133,6 +133,7 @@
     if (e.altKey || e.ctrlKey || !e.deltaY || !e.target.closest) return;
     var box = e.target.closest('.ledger-scroll');
     if (!box) return;
+    if (box.classList.contains('grow-box') && box.scrollHeight > box.clientHeight + 1) return;   // bank: a full box scrolls itself
     e.preventDefault();
     var k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
     (document.scrollingElement || document.documentElement).scrollBy(0, e.deltaY * k);
@@ -379,6 +380,91 @@
       if (pi && amt && den && document.activeElement !== pi) ccFill(pi, amt, den);
     });
   }
+  // DBBL: boxes show only the rows that fit. When the last shown row gets data the next row opens (up to 100)
+  // and the box scrolls to it. DSR / Extra Cash In / Exit keep a fixed number of rows (more only for saved data).
+  var GROW_FILL = ['cashDeposit', 'cashWithdrawal'], GROW_FIX = { internalDeposit: 10, internalWithdrawal: 10 };
+  var KEEP = { extraIn: 5, extraOut: 5 }, DSR_SHOW = 3, rowH0 = 0;
+  function wide() { return matchMedia('(min-width:861px)').matches; }
+  function rowFilled(tr) {
+    return [].some.call(tr.querySelectorAll('input'), function (x) { return !x.readOnly && String(x.value).trim() !== ''; });
+  }
+  function lastFilled(rows) { for (var i = rows.length - 1; i >= 0; i--) if (rowFilled(rows[i])) return i; return -1; }
+  function growSetup() {
+    GROW_FILL.concat(Object.keys(GROW_FIX)).forEach(function (k) {
+      var panel = document.querySelector('.panel[data-section="' + k + '"]'); if (!panel) return;
+      var t = panel.querySelector('table.ledger'); if (!t || t.parentNode.classList.contains('grow-box')) return;
+      var box = document.createElement('div'); box.className = 'grow-box ' + (GROW_FIX[k] ? 'gb-fix' : 'gb-fill');
+      t.parentNode.insertBefore(box, t); box.appendChild(t); panel.classList.add('gb-panel', GROW_FIX[k] ? 'gb-p-fix' : 'gb-p-fill');
+    });
+    var ps = document.querySelector('#pinPanel .pin-scroll'); if (ps && !ps.classList.contains('grow-box')) ps.classList.add('grow-box', 'gb-fill');
+  }
+  function showRows(rows, show) { rows.forEach(function (tr, i) { var h = i >= show; if (tr.hidden !== h) tr.hidden = h; }); }
+  function growBox(box, base, typed) {
+    var rows = [].slice.call(box.querySelectorAll('tbody tr')); if (!rows.length) return;
+    var before = rows.filter(function (r) { return !r.hidden; }).length;
+    var lf = lastFilled(rows), show = Math.min(rows.length, Math.max(base, lf + 2));
+    var ae = document.activeElement, ai = ae && box.contains(ae) ? rows.indexOf(ae.closest('tr')) : -1;
+    if (ai + 1 > show) show = ai + 1;
+    showRows(rows, show);
+    if (typed && show > before && ai >= 0 && rows[ai + 1]) {      // a new row just opened under the one being typed in: bring it into view
+      var d = rows[ai + 1].getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+      if (d > 0) box.scrollTop += d;
+    }
+  }
+  function growAll(typed) {
+    if (!document.getElementById('pinPanel')) return;
+    growSetup();
+    var any = document.querySelector('.panel[data-section="internalDeposit"] tbody tr');
+    if (any && !rowH0) { var h = any.getBoundingClientRect().height; if (h > 20 && h < 60) rowH0 = h; }
+    var rh = rowH0 || 36.5, isWide = wide();
+    Object.keys(GROW_FIX).forEach(function (k) {
+      var box = document.querySelector('.panel[data-section="' + k + '"] .grow-box'); if (!box) return;
+      var fr0 = [].slice.call(box.querySelectorAll('tbody tr'), 0, GROW_FIX[k]), sum = 0;
+      fr0.forEach(function (r) { sum += r.hidden ? rh : r.getBoundingClientRect().height; });
+      var mh = Math.ceil(sum || rh * GROW_FIX[k]) + 'px'; if (box.style.maxHeight !== mh) box.style.maxHeight = mh;
+      growBox(box, GROW_FIX[k], typed);
+    });
+    [].forEach.call(document.querySelectorAll('.dbbl .grow-box.gb-fill'), function (box) {
+      var head = box.querySelector('thead'), hh = head ? head.getBoundingClientRect().height : 0;
+      var base = 15;
+      if (isWide) { base = Math.max(3, Math.floor((box.clientHeight - hh) / rh)); if (box.style.maxHeight) box.style.maxHeight = ''; }
+      else { var mh = Math.round(rh * 15 + hh) + 'px'; if (box.style.maxHeight !== mh) box.style.maxHeight = mh; }
+      growBox(box, base, typed);
+      if (isWide) {                                             // the shown rows must not be cut at the bottom while there is no scrolling yet
+        var rows = [].filter.call(box.querySelectorAll('tbody tr'), function (r) { return !r.hidden; }), last = rows[rows.length - 1];
+        if (last && rows.length === base && base > 3 && last.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom + 1) growBox(box, base - 1, false);
+      }
+    });
+    Object.keys(KEEP).forEach(function (k) {
+      var rows = [].slice.call(document.querySelectorAll('.panel[data-section="' + k + '"] tbody tr'));
+      showRows(rows, Math.max(KEEP[k], lastFilled(rows) + 1));
+    });
+    var dsr = [].slice.call(document.querySelectorAll('#dsrPanel tbody tr'));
+    showRows(dsr, Math.max(DSR_SHOW, lastFilled(dsr) + 1));
+  }
+  {
+    document.addEventListener('input', function () { growAll(true); }, true);
+    document.addEventListener('focusin', function () { setTimeout(function () { growAll(false); }, 0); }, true);
+    addEventListener('resize', function () { setTimeout(function () { growAll(false); }, 60); });
+    setInterval(function () { growAll(false); }, 700);
+  }
+  // Enter / arrows skip rows that are not shown (e.g. from the last Internal Deposit row straight to Extra Cash In)
+  addEventListener('load', function () { try {
+    var fa0 = sheetGlobal('focusAt');
+    if (typeof fa0 === 'function' && document.getElementById('pinPanel')) {
+      window.focusAt = function (col, row, field) {
+        var ae = document.activeElement, cur = ae && ae.dataset ? +ae.dataset.row : NaN, dir = isNaN(cur) || row >= cur ? 1 : -1;
+        var grid = sheetGlobal('navGrid'), g = grid && grid[col];
+        for (var r = row, n = 0; n < 400; r += dir, n++) {
+          var cell = g && g[r]; if (!cell) return n ? false : fa0(col, row, field);
+          var el = cell[field] || cell.amount || cell.note, tr = el && el.closest('tr');
+          if (tr && !tr.hidden) return fa0(col, r, field);
+        }
+        return false;
+      };
+    }
+    growAll(false);
+  } catch (e) {} });
   setInterval(ccRefresh, 700);
   addEventListener('resize', function () { setTimeout(alignAddBox, 50); });
 

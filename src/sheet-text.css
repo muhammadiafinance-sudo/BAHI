@@ -323,3 +323,13 @@ html body .dbbl .cc-dual tr.cc-man + tr:not(.cc-man) td{border-top:2px solid #d9
 /* Opening / Closing: a real white input field inside each card */
 html body .dbbl .topgrid .single-box input:not(#z):not(#y){display:block;width:100%;box-sizing:border-box;margin-top:4px;background:#fff!important;border:1px solid rgba(0,0,0,.12)!important;border-radius:10px!important;padding:4px 12px!important;font-size:20px!important;text-align:right;height:38px}
 html body .dbbl .topgrid .single-box input:not(#z):not(#y):focus{outline:none;border-color:#1f9d55!important;box-shadow:0 0 0 3px rgba(31,157,85,.18)!important}
+/* Bank sheet: boxes that open more rows as they fill (Cash Deposit, Cash Withdrawal, Pin, Internal Deposit / Withdrawal) */
+html body .dbbl .grow-box{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c9d3cc transparent}
+html body .dbbl .grow-box::-webkit-scrollbar{width:6px}
+html body .dbbl .grow-box::-webkit-scrollbar-thumb{background:#c9d3cc;border-radius:3px}
+@media (min-width:861px){
+  html body .dbbl .ledger-grid > .col > .panel.gb-p-fill:not(#z){flex:1 1 0!important;min-height:0!important;display:flex;flex-direction:column}
+  html body .dbbl .grow-box.gb-fill:not(#z){flex:1 1 0;min-height:0}
+  html body .dbbl .grow-box.gb-fill > table.ledger{height:100%}
+  html body .dbbl .grow-box.gb-fill > table.ledger > thead tr{height:1px}
+}
