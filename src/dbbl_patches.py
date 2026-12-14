@@ -102,7 +102,34 @@ PINROWS_EDITS = [('const PIN_ROWS = 33;', 'const PIN_ROWS = 100;')]
 # Plain status text, no emoji
 TICK_EDITS = [("'Auto-saved ✓' : 'Saved ✓'", "'Auto-saved' : 'Saved'"), ('Backup downloaded ✓', 'Backup downloaded'), (' day(s) ✓`', ' day(s)`')]
 
-EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW), (CD_OLD, CD_NEW)] + TICK_EDITS + ARROW_EDITS + PINROWS_EDITS
+# Result: Commission card says Balance Short (red) / Balance Extra (yellow-green) for minus / plus;
+# a Cash Counted card sits right of Expected Cash (three cards across the sheet, the Cash Extra/Short bar below)
+RES_EDITS = [
+    ("""      <div class="out-card">
+        <div class="k">Expected Cash</div>
+        <div class="v" id="outExpected">0.00</div>
+      </div>""", """      <div class="out-card">
+        <div class="k">Expected Cash</div>
+        <div class="v" id="outExpected">0.00</div>
+      </div>
+      <div class="out-card counted">
+        <div class="k">Cash Counted</div>
+        <div class="v" id="outCounted">0.00</div>
+      </div>"""),
+    ("""      <div class="out-card commission">
+        <div class="k">Commission</div>""", """      <div class="out-card commission" id="commCard">
+        <div class="k" id="commLabel">Commission</div>"""),
+    ("""  document.getElementById('pulseCounted').textContent = fmt(cashCount);
+""", """  document.getElementById('pulseCounted').textContent = fmt(cashCount);
+  document.getElementById('outCounted').textContent = fmt(cashCount);
+  const commCard = document.getElementById('commCard');
+  commCard.classList.toggle('comm-short', commission < 0);
+  commCard.classList.toggle('comm-extra', commission > 0);
+  document.getElementById('commLabel').textContent = commission < 0 ? 'Balance Short' : commission > 0 ? 'Balance Extra' : 'Commission';
+"""),
+]
+
+EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW), (CD_OLD, CD_NEW)] + TICK_EDITS + ARROW_EDITS + PINROWS_EDITS + RES_EDITS
 
 
 def patch_hisab_js(js, fail):

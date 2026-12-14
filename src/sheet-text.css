@@ -292,10 +292,10 @@ html body .dbbl .out-card:nth-child(1):not(#z){background:#f3ecfd!important;bord
 html body .dbbl .out-card:nth-child(1):not(#z)::before{background-color:#7c3aed;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 7h12l-3-3M17 17H5l3 3%22/%3E%3C/svg%3E")}
 html body .dbbl .out-card:nth-child(2):not(#z){background:#e8f1fd!important;border-color:#cfe0f8!important}
 html body .dbbl .out-card:nth-child(2):not(#z)::before{background-color:#2563eb;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2z%22/%3E%3Cpath d=%22M3 7l12-4 2 4%22/%3E%3Ccircle cx=%2216.5%22 cy=%2214%22 r=%221.2%22 fill=%22white%22/%3E%3C/svg%3E")}
-html body .dbbl .out-card:nth-child(3):not(#z){background:#eaf7ee!important;border-color:#cfe9d7!important}
-html body .dbbl .out-card:nth-child(3):not(#z)::before{background-color:#1f9d55;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z%22/%3E%3C/svg%3E")}
-html body .dbbl .out-card.state-short:nth-child(3):not(#z){background:#fdeced!important;border-color:#f6cfd2!important}
-html body .dbbl .out-card.state-short:nth-child(3):not(#z)::before{background-color:#e0344a}
+html body .dbbl .out-card.result:not(#z){background:#eaf7ee!important;border-color:#cfe9d7!important}
+html body .dbbl .out-card.result:not(#z)::before{background-color:#1f9d55;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z%22/%3E%3C/svg%3E")}
+html body .dbbl .out-card.result.state-short:not(#z){background:#fdeced!important;border-color:#f6cfd2!important}
+html body .dbbl .out-card.result.state-short:not(#z)::before{background-color:#e0344a}
 html body .dbbl .note-box:not(#z){position:relative;border:1px solid #cfe0f8!important;border-radius:16px!important;background:#eaf3fe!important;box-shadow:none!important;padding-left:62px!important}
 html body .dbbl .note-box:not(#z)::before{content:"";position:absolute;left:20px;top:16px;width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 4h11l3 3v13H5z%22/%3E%3Cpath d=%22M8 10h8M8 14h8M8 18h5%22/%3E%3C/svg%3E") no-repeat center/26px}
 html body .dbbl .note-box textarea:not(#z){background:transparent!important;border:0!important;font-size:16px!important}
@@ -333,3 +333,19 @@ html body .dbbl .grow-box::-webkit-scrollbar-thumb{background:#c9d3cc;border-rad
   html body .dbbl .grow-box.gb-fill > table.ledger{height:100%}
   html body .dbbl .grow-box.gb-fill > table.ledger > thead tr{height:1px}
 }
+
+/* Result: three cards across the sheet (Commission, Expected Cash, Cash Counted), Cash Extra / Short bar below */
+html body .dbbl .out-grid:not(#z){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (max-width:760px){html body .dbbl .out-grid:not(#z){grid-template-columns:1fr!important}}
+html body .dbbl .out-card.counted:not(#z){background:#fff7e6!important;border-color:#f6e2b8!important}
+html body .dbbl .out-card.counted:not(#z)::before{background-color:#d97706;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%226%22 width=%2220%22 height=%2212%22 rx=%222%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.5%22/%3E%3Cpath d=%22M6 12h.01M18 12h.01%22/%3E%3C/svg%3E")}
+html body .dbbl .out-card.commission .v:not(#z),html body .dbbl .out-card.counted .v:not(#z){color:#111!important}
+/* Commission minus = Balance Short (red alert), plus = Balance Extra (yellow-green) */
+html body .dbbl .out-card.commission.comm-short:not(#z){background:#fdeced!important;border-color:#f3b8be!important;animation:commAlert 1.6s ease-in-out infinite}
+html body .dbbl .out-card.commission.comm-short:not(#z)::before{background-color:#dc2626}
+html body .dbbl .out-card.commission.comm-short .k:not(#z),html body .dbbl .out-card.commission.comm-short .v:not(#z){color:#b91c1c!important}
+html body .dbbl .out-card.commission.comm-extra:not(#z){background:#f1f8d8!important;border-color:#d4e89a!important}
+html body .dbbl .out-card.commission.comm-extra:not(#z)::before{background-color:#7cb518}
+html body .dbbl .out-card.commission.comm-extra .k:not(#z),html body .dbbl .out-card.commission.comm-extra .v:not(#z){color:#3f6212!important}
+@keyframes commAlert{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}50%{box-shadow:0 0 0 5px rgba(220,38,38,.18)}}
+@media (prefers-reduced-motion:reduce){html body .dbbl .out-card.commission.comm-short:not(#z){animation:none}}
