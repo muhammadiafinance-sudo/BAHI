@@ -1,10 +1,8 @@
 /* ============================================================
-   BANK PORTAL — forms made automatically from an Account Receipt.
-   Printing an Account Receipt keeps its details (name, A/C, customer ID, mobile) in a "ready" list.
-   The list shows at the top of Cheque Book Request, ATM Card Acknowledgement and Beneficial Owner KYC
-   (and of Saved Files). One click fills that form; edit if needed, then print.
+   BANK PORTAL — make the other forms with the same customer info.
+   Account Receipt, Cheque Book Request and ATM Card Acknowledgement get buttons at the top right
+   that open another form already filled with this customer's name, A/C, mobile (and customer ID).
    The BO KYC Bangla fields are filled in Unicode from the English name / address (can be edited).
-   Kept in the bank's cloud store (key "autoforms:all") and in this browser.
    ============================================================ */
 (function () {
   'use strict';
@@ -102,67 +100,26 @@
   }
   window.bnFromEnglish = toBangla;
 
-  /* ---------- the ready list (cloud + this browser) ---------- */
-  var KEY = 'autoforms:all', LKEY = 'dbbl-autoforms-v1', MAX = 80;
-  var FORM_KEYS = ['cheque', 'atm', 'kyc'];
-  var FORM_NAMES = { cheque: 'Cheque Request', atm: 'ATM Form', kyc: 'BO KYC' };
-  var A = { recs: [], loaded: false, cur: null, pick: null };
-  function api() { try { return window.__hisabCloud && window.__hisabCloud.storeFor('dbbl'); } catch (e) { return null; } }
-  function readLocal() { try { var a = JSON.parse(localStorage.getItem(LKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function writeLocal() { try { localStorage.setItem(LKEY, JSON.stringify(A.recs)); } catch (e) {} }
-  function mergeRecs(a, b) {
-    var m = {};
-    a.concat(b).forEach(function (r) {
-      if (!r || !r.id) return;
-      var o = m[r.id];
-      if (!o || (r.up || 0) > (o.up || 0)) m[r.id] = r;
-    });
-    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }).slice(0, MAX);
-  }
-  async function load() {
-    A.recs = mergeRecs(A.recs, readLocal());
-    var s = api();
-    if (s) { try { var r = await s.get(KEY); if (r && r.value) { var c = JSON.parse(r.value); if (c && Array.isArray(c.records)) A.recs = mergeRecs(A.recs, c.records); } } catch (e) {} }
-    A.loaded = true; writeLocal(); paintAll();
-  }
-  async function save() {
-    writeLocal();
-    var s = api(); if (!s) return;
-    try {
-      var r = await s.get(KEY), c = null; if (r && r.value) c = JSON.parse(r.value);
-      if (c && Array.isArray(c.records)) A.recs = mergeRecs(A.recs, c.records);
-      await s.set(KEY, JSON.stringify({ at: Date.now(), records: A.recs }));
-      writeLocal();
-    } catch (e) {}
-  }
-  function live() { return A.recs.filter(function (r) { return !r.gone; }); }
-  function pending(form) { return live().filter(function (r) { return !(r.done && r.done[form]); }).length; }
-  function addFromReceipt(d) {
-    var acc = String(d.acc || '').trim(), name = String(d.name || '').trim();
-    if (!acc && !name) return;
-    var old = live().filter(function (r) { return acc ? r.acc === acc : r.name === name; })[0], now = Date.now();
-    if (old) { old.name = name; old.acc = acc; old.cid = d.cid || ''; old.mobile = d.mobile || ''; old.at = now; old.up = now; }
-    else A.recs.unshift({ id: 'af' + now.toString(36) + Math.random().toString(36).slice(2, 5), at: now, up: now, name: name, acc: acc, cid: d.cid || '', mobile: d.mobile || '', done: {} });
-    A.recs = mergeRecs(A.recs, []); save(); paintAll();
-  }
-  function rec(id) { return A.recs.filter(function (r) { return r.id === id; })[0]; }
-
-  /* ---------- filling a form ---------- */
+  /* ---------- "make with same info" buttons ---------- */
+  var SOURCES = ['receipt', 'cheque', 'atm'];
+  var TARGETS = [['receipt', 'Account Receipt'], ['cheque', 'Cheque Request'], ['atm', 'ATM Form'], ['kyc', 'BO KYC']];
+  var cur = null, last = null;
+  function val(k) { var e = g('fe_' + k); return e ? String(e.value).trim() : ''; }
   function setF(k, v) {
-    var e = g('fe_' + k); if (!e || v == null) return;
-    if (e.tagName === 'SELECT' && v && ![].some.call(e.options, function (o) { return o.value === v; })) { var o = document.createElement('option'); o.value = v; o.textContent = v; e.appendChild(o); }
+    var e = g('fe_' + k); if (!e || v == null || v === '') return;
+    if (e.tagName === 'SELECT' && ![].some.call(e.options, function (o) { return o.value === v; })) { var o = document.createElement('option'); o.value = v; o.textContent = v; e.appendChild(o); }
     e.value = v; e.dispatchEvent(new Event('input', { bubbles: true }));
   }
   function fill(form, r) {
     var up = String(r.name || '').toUpperCase();
-    if (form === 'cheque') { setF('name', up); setF('acc', r.acc); setF('mobile', r.mobile); }
+    if (form === 'receipt') { setF('name', up); setF('acc', r.acc); setF('cid', r.cid); setF('mobile', r.mobile); }
+    else if (form === 'cheque') { setF('name', up); setF('acc', r.acc); setF('mobile', r.mobile); }
     else if (form === 'atm') { setF('name', up); setF('acc', r.acc); }
     else if (form === 'kyc') {
       setF('acc', r.acc); setF('titleEn', up); setF('boEn', up); setF('pphone', r.mobile);
       var bn = toBangla(r.name); setF('titleBn', bn); setF('boBn', bn);
       ['titleBn', 'boBn'].forEach(function (k) { var e = g('fe_' + k); if (e) e.dataset.auto = bn; });
     }
-    A.pick = r.id; paintEditor();
   }
 
   /* KYC: Bangla boxes follow the English ones (until you change a Bangla box yourself) */
@@ -179,108 +136,53 @@
     });
   }
 
-  /* ---------- panels ---------- */
-  function when(t) { var d = new Date(t); return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
-  var CSS = '#bankApp .af-box{background:#fff;border:1px solid #d6e6dc;border-left:4px solid #1f9d55;border-radius:14px;padding:12px 14px;margin:0 0 14px}' +
-    '#bankApp .af-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}#bankApp .af-top b{font-size:14px;color:#0f172a}#bankApp .af-count{background:#e3f4e9;color:#166534;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}' +
-    '#bankApp .af-top .af-sp{flex:1}#bankApp .af-hint{font-size:12px;color:#64748b}' +
-    '#bankApp .af-list{display:flex;flex-direction:column;gap:6px;max-height:228px;overflow:auto}' +
-    '#bankApp .af-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid #e5e9f0;border-radius:10px;background:#fbfcfd}' +
-    '#bankApp .af-row.on{border-color:#1f9d55;background:#effaf3}#bankApp .af-row.done{opacity:.62}' +
-    '#bankApp .af-who{flex:1;min-width:0}#bankApp .af-who b{display:block;font-size:13.5px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bankApp .af-who span{font-size:12px;color:#64748b}' +
-    '#bankApp .af-tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff3d6;color:#92400e;white-space:nowrap}#bankApp .af-tag.ok{background:#e3f4e9;color:#166534}' +
-    '#bankApp .af-btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid #1f9d55;background:#1f9d55;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}' +
-    '#bankApp .af-btn.ghost{background:#fff;color:#166534}#bankApp .af-btn.ok{background:#fff;color:#166534;border-color:#9fd5b3}' +
-    '#bankApp .af-x{width:30px;height:30px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;display:grid;place-items:center;flex:none}#bankApp .af-x:hover{color:#b91c1c;border-color:#f1b5b5}' +
-    '#bankApp .af-x svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}' +
-    '#bankApp #afList{max-width:1054px;margin:16px auto 14px}#bankApp .bks-sub .af-n{display:inline-block;vertical-align:1px;margin-left:7px;background:#fff;color:#166534;border-radius:999px;font-size:11px;font-weight:800;padding:0 7px;line-height:18px}' +
-    '@media (max-width:640px){#bankApp .af-row{flex-wrap:wrap}#bankApp .af-who{flex-basis:100%}}';
-  var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var CSS = '#bankApp .af-bar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0;padding:18px 32px 0}@media (max-width:860px){#bankApp .af-bar{padding:12px 14px 0;justify-content:flex-start}}' +
+    '#bankApp .af-bar .af-lbl{font-size:12.5px;color:#64748b;margin-right:2px}' +
+    '#bankApp .af-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;border:1px solid #1f9d55;background:#1f9d55;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}' +
+    '#bankApp .af-btn:hover{background:#178a48}#bankApp .af-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
+    '#bankApp .af-btn[disabled]{opacity:.45;cursor:not-allowed}';
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15h6"/></svg>';
   function css() { if (!g('afCss')) { var s = document.createElement('style'); s.id = 'afCss'; s.textContent = CSS; document.head.appendChild(s); } }
-  function rowWho(r) { return '<div class="af-who"><b>' + esc(r.name || '(no name)') + '</b><span>A/C ' + esc(r.acc || '-') + (r.mobile ? ' · ' + esc(r.mobile) : '') + ' · ' + when(r.at) + '</span></div>'; }
-  function paintEditor() {
-    var v = g('bkViewFormEd'); if (!v || FORM_KEYS.indexOf(A.cur) < 0) { var o = g('afEd'); if (o) o.remove(); return; }
+  function paintBar() {
+    var v = g('bkViewFormEd'), old = g('afBar');
+    if (!v || SOURCES.indexOf(cur) < 0) { if (old) old.remove(); return; }
     css();
-    var box = g('afEd'); if (!box) { box = document.createElement('div'); box.id = 'afEd'; box.className = 'af-box'; v.insertBefore(box, v.firstChild); }
-    var list = live(), n = pending(A.cur);
-    if (!list.length) { box.innerHTML = '<div class="af-top"><b>Ready from Account Receipt</b><span class="af-sp"></span><span class="af-hint">Print an Account Receipt and its details appear here.</span></div>'; return; }
-    box.innerHTML = '<div class="af-top"><b>Ready from Account Receipt</b>' + (n ? '<span class="af-count">' + n + ' to print</span>' : '') + '<span class="af-sp"></span><span class="af-hint">Click Fill, check, then Print (A4)</span></div><div class="af-list">' +
-      list.map(function (r) {
-        var dn = r.done && r.done[A.cur];
-        return '<div class="af-row' + (A.pick === r.id ? ' on' : '') + (dn ? ' done' : '') + '">' + rowWho(r) +
-          '<span class="af-tag' + (dn ? ' ok' : '') + '">' + (dn ? 'Printed' : 'New') + '</span>' +
-          '<button type="button" class="af-btn' + (A.pick === r.id ? ' ghost' : '') + '" data-af-fill="' + r.id + '">' + (A.pick === r.id ? 'Filled' : 'Fill form') + '</button>' +
-          '<button type="button" class="af-x" title="Remove from the list" aria-label="Remove" data-af-del="' + r.id + '">' + X + '</button></div>';
-      }).join('') + '</div>';
+    var bar = old || document.createElement('div'); bar.id = 'afBar'; bar.className = 'af-bar';
+    bar.innerHTML = '<span class="af-lbl">Make with same info:</span>' + TARGETS.filter(function (t) { return t[0] !== cur; }).map(function (t) {
+      return '<button type="button" class="af-btn" data-af-make="' + t[0] + '">' + ICON + t[1] + '</button>';
+    }).join('');
+    if (v.firstChild !== bar) v.insertBefore(bar, v.firstChild);
+    sync();
   }
-  function paintList() {
-    var v = g('bkViewForms'); if (!v) return;
-    css();
-    var box = g('afList'), list = live();
-    if (!list.length) { if (box) box.remove(); return; }
-    if (!box) { box = document.createElement('div'); box.id = 'afList'; box.className = 'af-box'; }
-    if (v.firstChild !== box) v.insertBefore(box, v.firstChild);
-    box.innerHTML = '<div class="af-top"><b>Ready from Account Receipt</b><span class="af-count">' + list.length + '</span><span class="af-sp"></span><span class="af-hint">Open a form already filled in</span></div><div class="af-list">' +
-      list.map(function (r) {
-        return '<div class="af-row">' + rowWho(r) + FORM_KEYS.map(function (f) {
-          var dn = r.done && r.done[f];
-          return '<button type="button" class="af-btn' + (dn ? ' ok' : '') + '" data-af-go="' + f + '" data-af-id="' + r.id + '">' + FORM_NAMES[f] + (dn ? ' · Printed' : '') + '</button>';
-        }).join('') + '<button type="button" class="af-x" title="Remove from the list" aria-label="Remove" data-af-del="' + r.id + '">' + X + '</button></div>';
-      }).join('') + '</div>';
+  function sync() {                                            // the buttons wait until a name or A/C is typed
+    var on = !!(val('name') || val('acc'));
+    [].forEach.call(document.querySelectorAll('#afBar [data-af-make]'), function (b) { b.disabled = !on; b.title = on ? '' : 'Type the name or A/C first'; });
   }
-  function paintBadges() {
-    FORM_KEYS.forEach(function (f) {
-      var b = g('bkSub_' + f); if (!b) return;
-      var n = pending(f), s = b.querySelector('.af-n');
-      if (!n) { if (s) s.remove(); return; }
-      if (!s) { s = document.createElement('span'); s.className = 'af-n'; b.appendChild(s); }
-      s.textContent = n; s.title = n + ' ready from Account Receipt';
-    });
-  }
-  function paintAll() { css(); paintEditor(); paintList(); paintBadges(); }
-  // the Saved Files page redraws itself after loading: put the list back on top when that happens
-  (function watch(n) {
-    var v = g('bkViewForms'); if (!v) { if (n < 80) setTimeout(function () { watch(n + 1); }, 250); return; }
-    new MutationObserver(function () { if (live().length && !g('afList')) paintList(); }).observe(v, { childList: true });
-  })(0);
-
-  /* ---------- hooks into the existing forms ---------- */
+  document.addEventListener('input', function (e) { if (e.target && e.target.id && e.target.id.indexOf('fe_') === 0 && g('afBar')) sync(); }, true);
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-af-fill],[data-af-del],[data-af-go]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-af-make]'); if (!t || t.disabled) return;
     e.preventDefault();
-    if (t.dataset.afDel) { var r = rec(t.dataset.afDel); if (r) { r.gone = 1; r.up = Date.now(); if (A.pick === r.id) A.pick = null; save(); paintAll(); } return; }
-    if (t.dataset.afFill) { var r2 = rec(t.dataset.afFill); if (r2) fill(A.cur, r2); return; }
-    if (t.dataset.afGo) { var r3 = rec(t.dataset.afId); if (!r3 || !window.bankGo) return; window.bankGo(t.dataset.afGo); fill(t.dataset.afGo, r3); }
+    var r = { name: val('name'), acc: val('acc'), cid: val('cid'), mobile: val('mobile') };
+    if (last && last.acc && last.acc === r.acc) { if (!r.cid) r.cid = last.cid; if (!r.mobile) r.mobile = last.mobile; }   // details the current form has no box for
+    last = r;
+    if (!window.bankGo) return;
+    window.bankGo(t.dataset.afMake);
+    fill(t.dataset.afMake, r);
+    var v = g('bkViewFormEd'); if (v) v.scrollTop = 0; window.scrollTo(0, 0);
   });
   function hook() {
-    if (!window.bankFormOpen || window.bankFormOpen.__af) return !!(window.bankFormOpen && window.bankFormOpen.__af);
+    if (!window.bankFormOpen) return false;
+    if (window.bankFormOpen.__af) return true;
     var open0 = window.bankFormOpen;
     window.bankFormOpen = function (key) {
       var r = open0.apply(this, arguments);
-      A.cur = key; A.pick = null;
+      cur = key;
       if (key === 'kyc') wireKyc();
-      paintAll(); if (!A.loaded) load();
+      paintBar();
       return r;
     };
     window.bankFormOpen.__af = 1;
-    var print0 = window.bankFormPrint;
-    window.bankFormPrint = function () {
-      try {
-        if (A.cur === 'receipt') {
-          var d = {}; ['name', 'acc', 'cid', 'mobile'].forEach(function (k) { var el = g('fe_' + k); d[k] = el ? String(el.value).trim() : ''; });
-          addFromReceipt(d);
-        } else if (FORM_KEYS.indexOf(A.cur) >= 0 && A.pick) {
-          var r = rec(A.pick); if (r) { r.done = r.done || {}; r.done[A.cur] = Date.now(); r.up = Date.now(); save(); paintAll(); }
-        }
-      } catch (e) {}
-      return print0.apply(this, arguments);
-    };
-    var show0 = window.bankFormsShow;
-    if (show0) window.bankFormsShow = function () { var r = show0.apply(this, arguments); A.cur = null; paintList(); if (!A.loaded) load(); return r; };
     return true;
   }
   (function tryHook(n) { if (!hook() && n < 80) setTimeout(function () { tryHook(n + 1); }, 250); })(0);
-  // load once the bank cloud is ready, and keep badges/lists fresh from other devices
-  (function first(n) { if (api() || n > 40) load(); else setTimeout(function () { first(n + 1); }, 500); })(0);
-  setInterval(function () { if (document.visibilityState === 'visible' && g('bankApp') && g('bankApp').offsetParent !== null) load(); }, 60000);
 })();
