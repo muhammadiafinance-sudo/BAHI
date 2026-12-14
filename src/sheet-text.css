@@ -360,3 +360,13 @@ html body .dbbl .out-card.commission.comm-short:not(#z):not(#y),html body .dbbl 
 html body .dbbl .out-card.commission.comm-extra:not(#z):not(#y),html body .dbbl .out-card.result.state-extra:not(#z):not(#y){border:2px solid #16a34a!important}
 html body .dbbl .out-card.result.state-short .k:not(#z),html body .dbbl .out-card.result.state-short .v:not(#z){color:#b91c1c!important}
 html body .dbbl .out-card.result.state-extra .k:not(#z),html body .dbbl .out-card.result.state-extra .v:not(#z){color:#15803d!important}
+
+/* Daily Hisab print: long "Customers Will Pay" in 2 columns under the same title; "I Will Pay" beside it */
+@media print{
+  .print-head.has-dues.cd-2col{grid-template-columns:minmax(0,2.15fr) minmax(0,1fr)!important;grid-template-rows:auto auto!important;grid-template-areas:"t t" "cd m"!important;align-items:start!important;row-gap:2.5mm!important}
+  .print-head.cd-2col #printDueLeft,.print-head.cd-2col > .print-due:first-child{grid-area:cd}
+  .print-head.cd-2col .print-head-center{grid-area:t}
+  .print-head.cd-2col #printDueRight,.print-head.cd-2col > .print-due:last-child{grid-area:m}
+  .print-head.cd-2col .print-due-2col{display:grid;grid-template-columns:1fr 1fr;column-gap:3mm;align-items:start}
+  .print-head.cd-2col .print-title,.print-head.cd-2col .print-sub{white-space:nowrap}
+}

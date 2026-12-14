@@ -467,6 +467,69 @@
     }
     growAll(false);
   } catch (e) {} });
+  // Daily Hisab print: a long "Customers Will Pay" list prints in 2 columns (title, date and "I Will Pay" on the right),
+  // and the whole sheet always fits one A4 page (shrinks evenly when needed).
+  var PRINT_2COL_MIN = 19;
+  function splitCustomerDue() {
+    var left = document.getElementById('printDueLeft'), head = document.getElementById('printHead'); if (!left || !head) return;
+    head.classList.remove('cd-2col');
+    var t = left.querySelector('table.print-due-tbl'); if (!t || !t.tBodies[0]) return;
+    var rows = [].slice.call(t.tBodies[0].rows), right = document.getElementById('printDueRight');
+    var other = right && right.querySelector('table.print-due-tbl') ? right.querySelector('table.print-due-tbl').tBodies[0].rows.length : 0;
+    if (rows.length < Math.max(PRINT_2COL_MIN, other + 8)) return;
+    var half = Math.ceil(rows.length / 2), t2 = t.cloneNode(false);
+    if (t.tHead) t2.appendChild(t.tHead.cloneNode(true));
+    var b2 = document.createElement('tbody'); rows.slice(half).forEach(function (r) { b2.appendChild(r); }); t2.appendChild(b2);
+    if (t.tFoot) t2.appendChild(t.tFoot);                     // Total under the second column
+    var wrap = document.createElement('div'); wrap.className = 'print-due-2col';
+    t.parentNode.insertBefore(wrap, t); wrap.appendChild(t); wrap.appendChild(t2);
+    head.classList.add('cd-2col');
+  }
+  function printCss() {
+    var css = '';
+    [].forEach.call(document.styleSheets, function (ss) {
+      var rules; try { rules = ss.cssRules; } catch (e) { return; }
+      [].forEach.call(rules, function (r) {
+        if (r.media && /print/.test(r.media.mediaText) && r.cssRules)
+          [].forEach.call(r.cssRules, function (ir) { if (ir.selectorText && ir.selectorText.indexOf('.print-') > -1) css += ir.cssText + '\n'; });
+      });
+    });
+    return css;
+  }
+  function fitOnePage() {
+    var sheet = document.getElementById('printSheet'); if (!sheet) return;
+    sheet.style.zoom = ''; sheet.style.width = ''; sheet.style.height = '';
+    var css = printCss(); if (!css) return;
+    var host = document.createElement('div');
+    host.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;';
+    var st = document.createElement('style'); st.textContent = css;
+    var clone = sheet.cloneNode(true); clone.removeAttribute('id');
+    [].forEach.call(clone.querySelectorAll('[id]'), function (e) { e.removeAttribute('id'); });
+    clone.style.height = 'auto'; clone.style.minHeight = '0'; clone.style.overflow = 'visible'; clone.style.display = 'block';
+    host.appendChild(st); host.appendChild(clone); document.body.appendChild(host);
+    try {
+      var mm = 96 / 25.4, limit = 293 * mm - 2, z = 1;
+      clone.style.width = '210mm';
+      var h = clone.offsetHeight;
+      if (h <= limit) return;
+      z = limit / h;
+      for (var i = 0; i < 12; i++) {                           // a wider sheet re-wraps shorter: settle the size
+        clone.style.width = (210 / z) + 'mm';
+        h = clone.offsetHeight;
+        if (h * z <= limit) break;
+        z *= 0.97;
+      }
+      z = Math.floor(z * 1000) / 1000;
+      sheet.style.zoom = z; sheet.style.width = (210 / z) + 'mm'; sheet.style.height = (293 / z) + 'mm';
+    } finally { if (host.parentNode) host.parentNode.removeChild(host); }
+  }
+  addEventListener('load', function () {
+    if (!document.getElementById('printDueLeft')) return;
+    var rpd = sheetGlobal('renderPrintDues');
+    if (typeof rpd === 'function') window.renderPrintDues = function () { var r = rpd.apply(this, arguments); try { splitCustomerDue(); } catch (e) {} return r; };
+    var fps = sheetGlobal('fitPrintSheet');
+    if (typeof fps === 'function') window.fitPrintSheet = function () { var r = fps.apply(this, arguments); try { fitOnePage(); } catch (e) {} return r; };
+  });
   setInterval(ccRefresh, 700);
   addEventListener('resize', function () { setTimeout(alignAddBox, 50); });
 
