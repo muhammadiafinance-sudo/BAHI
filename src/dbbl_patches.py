@@ -83,7 +83,12 @@ PIN_OLD = """    <table class="ledger pin-tbl"><thead><tr><th style="width:28px"
 # Pin rows live in their own scroll box, so the Pin column ends on the same line as the others
 PIN_NEW = """    <div class="ledger-scroll pin-scroll"><table class="ledger pin-tbl"><thead><tr><th style="width:28px"></th><th class="l" style="width:28%">Pin No.</th><th style="width:24%">Amount</th><th style="width:22%">Incent.</th><th>Total</th></tr></thead><tbody>${p}</tbody></table></div>`;"""
 
-EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW)]
+# Internal Cash Withdrawal and Extra Cash In swap places; Internal Deposit / Withdrawal both 15 rows;
+# Cash Count has one row per banknote (৳1000 … ৳1) for the pieces × note = amount count (see sheet-fit.js)
+SEC_OLD = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:13},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:4, note:true,  count:10},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:6},"
+SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:3, note:true,  count:10},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:4, note:true,  count:15},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:10},   // one row per note: ৳1000 … ৳1 (pieces × note = amount)"
+
+EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW)]
 
 
 def patch_hisab_js(js, fail):

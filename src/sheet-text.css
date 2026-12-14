@@ -253,3 +253,60 @@ html body .due-grid .panel .due-plus[hidden],html body .due-grid table.ledger tb
   .print-table th,.print-table td{padding-top:1.1mm!important;padding-bottom:1.1mm!important}
   .print-summary{margin-top:3mm!important}
 }
+
+/* ===================== DBBL Daily Hisab: clean look like the Shop sheet ===================== */
+html body:has(.dbbl){background:#f3f5f4!important}
+html body .dbbl .panel[data-section="cashDeposit"]{--hc:#1f9d55}
+html body .dbbl .panel[data-section="cashWithdrawal"]{--hc:#e07b2a}
+html body .dbbl .panel[data-section="internalDeposit"]{--hc:#0e8f8f}
+html body .dbbl .panel[data-section="internalWithdrawal"]{--hc:#b5532e}
+html body .dbbl .panel[data-section="extraIn"]{--hc:#2563eb}
+html body .dbbl .panel[data-section="extraOut"]{--hc:#c0364d}
+html body .dbbl .panel[data-section="cashCount"]{--hc:#b8860b}
+html body .dbbl #dsrPanel{--hc:#1f9d55}
+html body .dbbl #pinPanel{--hc:#e07b2a}
+html body .dbbl .panel:not(#z){border:1px solid #e7e7e2!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(28,31,29,.04)!important;background:#fff!important}
+html body .dbbl #dsrPanel .panel-head:not(#z),html body .dbbl #pinPanel .panel-head:not(#z){background:#fff!important;border-bottom:1px solid #ecece7!important}
+html body .dbbl #dsrPanel .panel-head h3:not(#z),html body .dbbl #pinPanel .panel-head h3:not(#z){color:#111!important;font-size:15px!important;font-weight:600!important;display:flex;align-items:center;gap:9px}
+html body .dbbl #dsrPanel .panel-head h3:not(#z)::before,html body .dbbl #pinPanel .panel-head h3:not(#z)::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--hc);flex:none}
+html body .dbbl #dsrPanel .panel-head .total:not(#z){background:color-mix(in srgb,var(--hc) 16%,white)!important;color:#111!important;border-radius:999px;padding:3px 10px;font-size:15px}
+html body .dbbl .pin-sums b:not(#z),html body .dbbl .panel-head small:not(#z){color:#111!important}
+html body .dbbl :is(input,textarea,label,h3,.k,.v,.pk,.pv,.tval,small,b):not(#z):not(#y){color:#111!important}
+html body .dbbl input::placeholder,html body .dbbl textarea::placeholder{color:#8a8f8b!important}
+/* Opening Balance / Opening Cash / Closing Balance as icon cards */
+html body .dbbl .topgrid .single-box:not(#z){position:relative;border:1px solid transparent!important;border-radius:16px!important;box-shadow:none!important;padding:12px 16px 10px 76px!important;min-height:76px}
+html body .dbbl .topgrid .single-box:not(#z)::before{content:"";position:absolute;left:16px;top:50%;margin-top:-23px;width:46px;height:46px;border-radius:50%;background-repeat:no-repeat;background-position:center;background-size:23px}
+html body .dbbl .topgrid .single-box:nth-child(1):not(#z){background:#e8f1fd!important;border-color:#cfe0f8!important}
+html body .dbbl .topgrid .single-box:nth-child(1):not(#z)::before{background-color:#2563eb;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18%22/%3E%3C/svg%3E")}
+html body .dbbl .topgrid .single-box:nth-child(2):not(#z){background:#eaf7ee!important;border-color:#cfe9d7!important}
+html body .dbbl .topgrid .single-box:nth-child(2):not(#z)::before{background-color:#1f9d55;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2z%22/%3E%3Cpath d=%22M3 7l12-4 2 4%22/%3E%3Ccircle cx=%2216.5%22 cy=%2214%22 r=%221.2%22 fill=%22white%22/%3E%3C/svg%3E")}
+html body .dbbl .topgrid .single-box:nth-child(3):not(#z){background:#f3ecfd!important;border-color:#e2d4f8!important}
+html body .dbbl .topgrid .single-box:nth-child(3):not(#z)::before{background-color:#7c3aed;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%225%22 y=%2211%22 width=%2214%22 height=%2210%22 rx=%222%22/%3E%3Cpath d=%22M8 11V8a4 4 0 018 0v3%22/%3E%3C/svg%3E")}
+html body .dbbl .topgrid .single-box label:not(#z){font-size:14px!important;font-weight:600!important;margin-bottom:2px!important}
+html body .dbbl .topgrid .single-box input:not(#z){font-size:22px!important;font-weight:800!important;border-bottom:0!important;padding:0!important;font-family:'Lato','Segoe UI',system-ui,sans-serif!important;background:transparent!important}
+/* Result cards at the bottom: icon cards */
+html body .dbbl .outputs h2:not(#z){font-size:15px!important;color:#111!important}
+html body .dbbl .out-card:not(#z){position:relative;border-radius:16px!important;border:1px solid transparent!important;box-shadow:none!important;padding:14px 16px 12px 76px!important;min-height:76px}
+html body .dbbl .out-card:not(#z)::before{content:"";position:absolute;left:16px;top:50%;margin-top:-23px;width:46px;height:46px;border-radius:50%;background-repeat:no-repeat;background-position:center;background-size:23px}
+html body .dbbl .out-card:nth-child(1):not(#z){background:#f3ecfd!important;border-color:#e2d4f8!important}
+html body .dbbl .out-card:nth-child(1):not(#z)::before{background-color:#7c3aed;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 7h12l-3-3M17 17H5l3 3%22/%3E%3C/svg%3E")}
+html body .dbbl .out-card:nth-child(2):not(#z){background:#e8f1fd!important;border-color:#cfe0f8!important}
+html body .dbbl .out-card:nth-child(2):not(#z)::before{background-color:#2563eb;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2z%22/%3E%3Cpath d=%22M3 7l12-4 2 4%22/%3E%3Ccircle cx=%2216.5%22 cy=%2214%22 r=%221.2%22 fill=%22white%22/%3E%3C/svg%3E")}
+html body .dbbl .out-card:nth-child(3):not(#z){background:#eaf7ee!important;border-color:#cfe9d7!important}
+html body .dbbl .out-card:nth-child(3):not(#z)::before{background-color:#1f9d55;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3v18M5 7h14M7 7l-3 7a3 3 0 006 0zM17 7l-3 7a3 3 0 006 0z%22/%3E%3C/svg%3E")}
+html body .dbbl .out-card.state-short:nth-child(3):not(#z){background:#fdeced!important;border-color:#f6cfd2!important}
+html body .dbbl .out-card.state-short:nth-child(3):not(#z)::before{background-color:#e0344a}
+html body .dbbl .note-box:not(#z){position:relative;border:1px solid #cfe0f8!important;border-radius:16px!important;background:#eaf3fe!important;box-shadow:none!important;padding-left:62px!important}
+html body .dbbl .note-box:not(#z)::before{content:"";position:absolute;left:20px;top:16px;width:28px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 4h11l3 3v13H5z%22/%3E%3Cpath d=%22M8 10h8M8 14h8M8 18h5%22/%3E%3C/svg%3E") no-repeat center/26px}
+html body .dbbl .note-box textarea:not(#z){background:transparent!important;border:0!important;font-size:16px!important}
+/* Cash Count: Note | Pcs | Amount */
+html body .dbbl .cc-dual table.ledger thead th.cc-h{padding:6px 8px;font-size:12px;font-weight:700;color:#111;background:#faf7ef;border-bottom:1px solid #ecece7;text-align:right}
+html body .dbbl .cc-dual table.ledger thead th.cc-h:first-child{text-align:left}
+html body .dbbl .cc-dual td.cc-den{width:72px;padding:0 8px;font:700 15px/1 'Lato','Segoe UI',sans-serif;color:#111;background:#faf7ef;white-space:nowrap;border-right:1px solid #ecece7}
+html body .dbbl .cc-dual td.cc-pcs{width:70px;border-right:1px solid #ecece7}
+html body .dbbl .cc-dual .cc-pcs-input{width:100%;border:0;background:transparent;text-align:right;font:400 20px/1.3 'Lato','Segoe UI',sans-serif;color:#111;padding:5px 8px;outline:none}
+html body .dbbl .cc-dual td.cc-pcs:has(.cc-pcs-input:focus){box-shadow:inset 0 0 0 2px #1f9d55;background:#f2fbf5}
+html body .dbbl .cc-dual .cc-pcs-input.cc-frac{color:#b45309!important;font-size:16px}
+html body .dbbl .panel:not(#pinPanel) .panel-head:not(#z){flex-wrap:nowrap!important;gap:6px}
+html body .dbbl .panel:not(#pinPanel) .panel-head h3:not(#z){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13.5px!important}
+html body .dbbl .panel:not(#pinPanel) .panel-head .total:not(#z){flex:none;white-space:nowrap;font-size:13px!important;padding:3px 8px!important}

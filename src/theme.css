@@ -529,3 +529,28 @@ html body #loginScreen .nl-pw input{font-size:18px}
 #installBtn[hidden]{display:none}
 #installBtn:hover{filter:brightness(1.06)}
 @media(max-width:640px){#installBtn{right:12px;bottom:72px}}
+
+/* ---------- bank: green sidebar like the Shop login ---------- */
+#bankApp .bks{background:linear-gradient(180deg,#0f5132 0%,#0b3f27 100%)!important;color:#fff;overflow:hidden}
+@media(min-width:861px){#bankApp .bks{position:relative}}
+#bankApp .bks > *{position:relative;z-index:1}
+#bankApp .bks-mark{background:#1f9d55!important;color:#fff!important;border-radius:50%!important}
+#bankApp .bks-name{color:#fff!important}
+#bankApp .bks-name small{color:rgba(255,255,255,.65)!important}
+#bankApp .bks-group{color:rgba(255,255,255,.6)!important}
+#bankApp .bks-item{color:rgba(255,255,255,.88)!important;border-radius:12px!important}
+#bankApp .bks-item svg{color:rgba(255,255,255,.85)!important;stroke:currentColor}
+#bankApp .bks-item:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+#bankApp .bks-item.on{background:#22a35a!important;color:#fff!important;box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+#bankApp .bks-item.on svg{color:#fff!important}
+#bankApp .bks-item::before{display:none!important}
+#bankApp .bks-subs{border-left-color:rgba(255,255,255,.18)!important}
+#bankApp .bks-sub{color:rgba(255,255,255,.8)!important}
+#bankApp .bks-sub:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+#bankApp .bks-sub.on{background:rgba(255,255,255,.16)!important;color:#fff!important}
+#bankApp .bks-tog{color:rgba(255,255,255,.75)!important}
+#bankApp .bks-tog:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+#bankApp .bks-foot .bkh-user{background:#fff!important;color:#0f5132!important;border-color:#fff!important}
+#bankApp .bks-foot .bkh-out{background:#fff!important;color:#0f5132!important;border-color:#fff!important;border-radius:12px!important}
+#bankApp .bks-foot .bkh-out:hover{background:#fdecea!important;color:#a8321f!important}
+@media(min-width:861px){#bankApp.bk-mini .bks-group{background:rgba(255,255,255,.18)!important}}
