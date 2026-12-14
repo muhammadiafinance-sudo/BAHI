@@ -86,12 +86,22 @@ PIN_NEW = """    <div class="ledger-scroll pin-scroll"><table class="ledger pin-
 # Internal Cash Withdrawal and Extra Cash In swap places; Internal Deposit / Withdrawal both 15 rows;
 # Cash Count has one row per banknote (৳1000 … ৳1) for the pieces × note = amount count (see sheet-fit.js)
 SEC_OLD = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:13},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:4, note:true,  count:10},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:6},"
-SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:3, note:true,  count:10},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:4, note:true,  count:15},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:13},   // one row per note ৳1000 … ৳1 (pieces × note = amount), then 3 rows for a combined amount typed by hand"
+SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:3, note:true,  count:26},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:4, note:true,  count:15},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:13},   // one row per note ৳1000 … ৳1 (pieces × note = amount), then 3 rows for a combined amount typed by hand"
+
+# Cash Deposit / Withdrawal get enough real rows to reach the shared bottom line (no empty space under the last row)
+CD_OLD = "  {key:'cashDeposit',        label:'Cash Deposit',            flow:'in',      col:1, note:true,  count:30},\n  {key:'cashWithdrawal',     label:'Cash Withdrawal',         flow:'out',     col:2, note:true,  count:30},"
+CD_NEW = "  {key:'cashDeposit',        label:'Cash Deposit',            flow:'in',      col:1, note:true,  count:43},\n  {key:'cashWithdrawal',     label:'Cash Withdrawal',         flow:'out',     col:2, note:true,  count:43},"
+
+# DSR / Pin captions without arrow symbols
+ARROW_EDITS = [('<h3>DSR<small>→ Cash Deposit</small>', '<h3>DSR<small>adds to Cash Deposit</small>'), ('<h3>Pin<small>→ Cash Withdrawal (Amount + Incentive)</small>', '<h3>Pin<small>adds to Cash Withdrawal (Amount + Incentive)</small>')]
+
+# Pin: enough real rows to fill its box to the shared bottom line
+PINROWS_EDITS = [('const PIN_ROWS = 33;', 'const PIN_ROWS = 40;')]
 
 # Plain status text, no emoji
 TICK_EDITS = [("'Auto-saved ✓' : 'Saved ✓'", "'Auto-saved' : 'Saved'"), ('Backup downloaded ✓', 'Backup downloaded'), (' day(s) ✓`', ' day(s)`')]
 
-EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW)] + TICK_EDITS
+EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW), (CD_OLD, CD_NEW)] + TICK_EDITS + ARROW_EDITS + PINROWS_EDITS
 
 
 def patch_hisab_js(js, fail):

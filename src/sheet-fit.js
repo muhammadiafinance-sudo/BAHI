@@ -307,32 +307,42 @@
     if (pi.value !== t) pi.value = t;
     pi.classList.toggle('cc-frac', t.indexOf('.') >= 0);
   }
+  function ccDen(tr) {                                        // the note a Cash Count row stands for (rows 1-10), 0 for Combined rows
+    var a = tr.querySelector('.amount-input'), k = a ? +a.getAttribute('data-idx') : 0;
+    return DENOMS[k - 1] || 0;
+  }
   function setupCashCount() {
     if (!document.getElementById('pinPanel')) return;                      // DBBL sheet only
     var panel = document.querySelector('.panel[data-section="cashCount"]'); if (!panel || panel.dataset.cc) return;
     var table = panel.querySelector('table.ledger'); if (!table || !table.tBodies[0]) return;
     panel.dataset.cc = '1'; panel.classList.add('cc-dual');
+    var body = table.tBodies[0];
     var th = document.createElement('thead'); th.innerHTML = '<tr><th class="cc-h">Note</th><th class="cc-h">Pcs</th><th class="cc-h cc-h-amt">Amount</th></tr>';
-    table.insertBefore(th, table.tBodies[0]);
-    var rows = table.tBodies[0].rows;
-    function goRow(j) {                                        // focus row j: pieces box for a note row, amount box for a hand-typed row
-      var r = rows[j]; if (!r) return false;
-      var x = r.querySelector('.cc-pcs-input') || r.querySelector('.amount-input'); if (!x) return false;
+    table.insertBefore(th, body);
+    var all = [].slice.call(body.rows);
+    var man = all.filter(function (tr) { return !ccDen(tr); });
+    man.slice().reverse().forEach(function (tr) { body.insertBefore(tr, body.firstChild); });   // Combined rows go above the notes
+    function goRow(tr, step) {                                 // next / previous row: pieces box for a note, amount box for Combined
+      var r = tr, x = null;
+      do { r = step > 0 ? r.nextElementSibling : r.previousElementSibling; } while (r && r.hidden);
+      if (!r) return false;
+      x = r.querySelector('.cc-pcs-input') || r.querySelector('.amount-input'); if (!x) return false;
       x.focus(); x.select && x.select(); return true;
     }
-    [].forEach.call(rows, function (tr, i) {
-      var den = DENOMS[i], amt = tr.querySelector('.amount-input'); if (!amt) return;
+    function nav(tr, e) {
+      if (e.key === 'Enter' || e.key === 'ArrowDown') { if (goRow(tr, 1)) { e.preventDefault(); e.stopPropagation(); } }
+      else if (e.key === 'ArrowUp') { if (goRow(tr, -1)) { e.preventDefault(); e.stopPropagation(); } }
+    }
+    [].forEach.call(body.rows, function (tr) {
+      var den = ccDen(tr), amt = tr.querySelector('.amount-input'); if (!amt) return;
       var amtTd = amt.closest('td');
       amt.removeAttribute('placeholder');
       if (!den) {                                              // combined amount, typed by hand
         tr.classList.add('cc-man');
-        var lab = document.createElement('td'); lab.className = 'cc-den cc-man-lab'; lab.colSpan = 2; lab.textContent = i === DENOMS.length ? 'Combined' : '';
+        var lab = document.createElement('td'); lab.className = 'cc-den cc-man-lab'; lab.colSpan = 2; lab.textContent = 'Combined';
         tr.insertBefore(lab, amtTd);
         amt.setAttribute('aria-label', 'Combined amount, typed by hand');
-        amt.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' || e.key === 'ArrowDown') { if (goRow(i + 1)) e.preventDefault(); }
-          else if (e.key === 'ArrowUp') { if (goRow(i - 1)) e.preventDefault(); }
-        });
+        amt.addEventListener('keydown', function (e) { nav(tr, e); });
         return;
       }
       var d = document.createElement('td'); d.className = 'cc-den'; d.textContent = '৳' + den.toLocaleString('en-IN');
@@ -349,12 +359,12 @@
       });
       pi.addEventListener('focus', function () { pi.select(); });
       pi.addEventListener('keydown', function (e) {               // Enter / ↓ = next row, ↑ = previous, → = amount
-        if (e.key === 'Enter' || e.key === 'ArrowDown') { if (goRow(i + 1)) e.preventDefault(); }
-        else if (e.key === 'ArrowUp') { if (goRow(i - 1)) e.preventDefault(); }
-        else if (e.key === 'ArrowRight' && pi.selectionStart === pi.value.length) { e.preventDefault(); amt.focus(); amt.select && amt.select(); }
+        if (e.key === 'ArrowRight' && pi.selectionStart === pi.value.length) { e.preventDefault(); amt.focus(); amt.select && amt.select(); return; }
+        nav(tr, e);
       });
       amt.addEventListener('keydown', function (e) {              // ← from the amount goes back to the pieces
-        if (e.key === 'ArrowLeft' && amt.selectionStart === 0 && amt.selectionEnd === 0) { e.preventDefault(); pi.focus(); }
+        if (e.key === 'ArrowLeft' && amt.selectionStart === 0 && amt.selectionEnd === 0) { e.preventDefault(); pi.focus(); return; }
+        nav(tr, e);
       });
       amt.addEventListener('input', function () { if (document.activeElement !== pi) ccFill(pi, amt, den); });
       ccFill(pi, amt, den);
@@ -364,9 +374,9 @@
     setupCashCount();
     if (document.getElementById('pinPanel'))                    // bank sheet: no placeholder text anywhere
       [].forEach.call(document.querySelectorAll('input[placeholder],textarea[placeholder]'), function (x) { x.removeAttribute('placeholder'); });
-    [].forEach.call(document.querySelectorAll('.cc-dual tbody tr'), function (tr, i) {
-      var pi = tr.querySelector('.cc-pcs-input'), amt = tr.querySelector('.amount-input');
-      if (pi && amt && document.activeElement !== pi && DENOMS[i]) ccFill(pi, amt, DENOMS[i]);
+    [].forEach.call(document.querySelectorAll('.cc-dual tbody tr'), function (tr) {
+      var pi = tr.querySelector('.cc-pcs-input'), amt = tr.querySelector('.amount-input'), den = ccDen(tr);
+      if (pi && amt && den && document.activeElement !== pi) ccFill(pi, amt, den);
     });
   }
   setInterval(ccRefresh, 700);
