@@ -310,3 +310,8 @@ html body .dbbl .cc-dual .cc-pcs-input.cc-frac{color:#b45309!important;font-size
 html body .dbbl .panel:not(#pinPanel) .panel-head:not(#z){flex-wrap:nowrap!important;gap:6px}
 html body .dbbl .panel:not(#pinPanel) .panel-head h3:not(#z){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13.5px!important}
 html body .dbbl .panel:not(#pinPanel) .panel-head .total:not(#z){flex:none;white-space:nowrap;font-size:13px!important;padding:3px 8px!important}
+/* Bank sheet: no placeholder text in any box */
+html body .dbbl input::placeholder,html body .dbbl textarea::placeholder{color:transparent!important;opacity:0!important}
+/* Cash Count: hand-typed combined amount rows under the notes */
+html body .dbbl .cc-dual tr.cc-man td.cc-man-lab{background:#f3f6f4;color:#3b4a40;font-weight:700;font-size:13px;letter-spacing:.02em}
+html body .dbbl .cc-dual tr.cc-man:first-of-type td,html body .dbbl .cc-dual tr.cc-man:not(.cc-man ~ .cc-man) td{border-top:2px solid #d9e2dc}

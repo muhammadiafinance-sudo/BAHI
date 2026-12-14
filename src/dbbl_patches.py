@@ -53,7 +53,7 @@ TOP_NEW = """<div class="app dbbl" id="app">
       <input type="date" id="hisabDate" aria-label="Date">
       <button type="button" class="tb-ic" id="dayNext" aria-label="Next day" title="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
-    <span class="lock-badge" id="lockBadge">🔒 Read-only — past entry</span>
+    <span class="lock-badge" id="lockBadge">Read-only — past entry</span>
     <div class="tb-stats">
       <div class="pulse-item"><span class="pk">Commission</span><span class="pv" id="pulseCommission">0.00</span></div>
       <div class="pulse-item"><span class="pk">Expected Cash</span><span class="pv" id="pulseExpected">0.00</span></div>
@@ -86,9 +86,12 @@ PIN_NEW = """    <div class="ledger-scroll pin-scroll"><table class="ledger pin-
 # Internal Cash Withdrawal and Extra Cash In swap places; Internal Deposit / Withdrawal both 15 rows;
 # Cash Count has one row per banknote (৳1000 … ৳1) for the pieces × note = amount count (see sheet-fit.js)
 SEC_OLD = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:13},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:4, note:true,  count:10},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:6},"
-SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:3, note:true,  count:10},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:4, note:true,  count:15},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:10},   // one row per note: ৳1000 … ৳1 (pieces × note = amount)"
+SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:3, note:true,  count:10},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:4, note:true,  count:15},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:13},   // one row per note ৳1000 … ৳1 (pieces × note = amount), then 3 rows for a combined amount typed by hand"
 
-EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW)]
+# Plain status text, no emoji
+TICK_EDITS = [("'Auto-saved ✓' : 'Saved ✓'", "'Auto-saved' : 'Saved'"), ('Backup downloaded ✓', 'Backup downloaded'), (' day(s) ✓`', ' day(s)`')]
+
+EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW)] + TICK_EDITS
 
 
 def patch_hisab_js(js, fail):

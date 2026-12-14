@@ -314,26 +314,47 @@
     panel.dataset.cc = '1'; panel.classList.add('cc-dual');
     var th = document.createElement('thead'); th.innerHTML = '<tr><th class="cc-h">Note</th><th class="cc-h">Pcs</th><th class="cc-h cc-h-amt">Amount</th></tr>';
     table.insertBefore(th, table.tBodies[0]);
-    [].forEach.call(table.tBodies[0].rows, function (tr, i) {
-      var den = DENOMS[i], amt = tr.querySelector('.amount-input'); if (!den || !amt) return;
+    var rows = table.tBodies[0].rows;
+    function goRow(j) {                                        // focus row j: pieces box for a note row, amount box for a hand-typed row
+      var r = rows[j]; if (!r) return false;
+      var x = r.querySelector('.cc-pcs-input') || r.querySelector('.amount-input'); if (!x) return false;
+      x.focus(); x.select && x.select(); return true;
+    }
+    [].forEach.call(rows, function (tr, i) {
+      var den = DENOMS[i], amt = tr.querySelector('.amount-input'); if (!amt) return;
       var amtTd = amt.closest('td');
+      amt.removeAttribute('placeholder');
+      if (!den) {                                              // combined amount, typed by hand
+        tr.classList.add('cc-man');
+        var lab = document.createElement('td'); lab.className = 'cc-den cc-man-lab'; lab.colSpan = 2; lab.textContent = i === DENOMS.length ? 'Combined' : '';
+        tr.insertBefore(lab, amtTd);
+        amt.setAttribute('aria-label', 'Combined amount, typed by hand');
+        amt.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === 'ArrowDown') { if (goRow(i + 1)) e.preventDefault(); }
+          else if (e.key === 'ArrowUp') { if (goRow(i - 1)) e.preventDefault(); }
+        });
+        return;
+      }
       var d = document.createElement('td'); d.className = 'cc-den'; d.textContent = '৳' + den.toLocaleString('en-IN');
       var pc = document.createElement('td'); pc.className = 'cc-pcs';
       var pi = document.createElement('input'); pi.type = 'text'; pi.inputMode = 'numeric'; pi.autocomplete = 'off';
-      pi.className = 'cc-pcs-input'; pi.placeholder = '0'; pi.setAttribute('aria-label', den + ' taka notes: pieces');
+      pi.className = 'cc-pcs-input'; pi.setAttribute('aria-label', den + ' taka notes: pieces');
       pc.appendChild(pi); tr.insertBefore(d, amtTd); tr.insertBefore(pc, amtTd);
-      amt.placeholder = '0'; amt.setAttribute('aria-label', den + ' taka notes: amount');
+      amt.setAttribute('aria-label', den + ' taka notes: amount');
       pi.addEventListener('input', function () {
         var v = pi.value.replace(/[^\d]/g, ''); if (v !== pi.value) pi.value = v;
         var n = v === '' ? '' : String(+v * den);
         if (amt.value !== n) { amt.value = n; amt.dispatchEvent(new Event('input', { bubbles: true })); }
         pi.classList.remove('cc-frac');
       });
-      pi.addEventListener('keydown', function (e) {               // Enter / ↓ = next note's pieces, ↑ = previous, → = amount
-        var rows = table.tBodies[0].rows, go = null;
-        if (e.key === 'Enter' || e.key === 'ArrowDown') go = rows[i + 1]; else if (e.key === 'ArrowUp') go = rows[i - 1];
-        else if (e.key === 'ArrowRight' && pi.selectionStart === pi.value.length) { e.preventDefault(); amt.focus(); amt.select && amt.select(); return; }
-        if (go) { var n2 = go.querySelector('.cc-pcs-input'); if (n2) { e.preventDefault(); n2.focus(); n2.select(); } }
+      pi.addEventListener('focus', function () { pi.select(); });
+      pi.addEventListener('keydown', function (e) {               // Enter / ↓ = next row, ↑ = previous, → = amount
+        if (e.key === 'Enter' || e.key === 'ArrowDown') { if (goRow(i + 1)) e.preventDefault(); }
+        else if (e.key === 'ArrowUp') { if (goRow(i - 1)) e.preventDefault(); }
+        else if (e.key === 'ArrowRight' && pi.selectionStart === pi.value.length) { e.preventDefault(); amt.focus(); amt.select && amt.select(); }
+      });
+      amt.addEventListener('keydown', function (e) {              // ← from the amount goes back to the pieces
+        if (e.key === 'ArrowLeft' && amt.selectionStart === 0 && amt.selectionEnd === 0) { e.preventDefault(); pi.focus(); }
       });
       amt.addEventListener('input', function () { if (document.activeElement !== pi) ccFill(pi, amt, den); });
       ccFill(pi, amt, den);
@@ -341,6 +362,8 @@
   }
   function ccRefresh() {
     setupCashCount();
+    if (document.getElementById('pinPanel'))                    // bank sheet: no placeholder text anywhere
+      [].forEach.call(document.querySelectorAll('input[placeholder],textarea[placeholder]'), function (x) { x.removeAttribute('placeholder'); });
     [].forEach.call(document.querySelectorAll('.cc-dual tbody tr'), function (tr, i) {
       var pi = tr.querySelector('.cc-pcs-input'), amt = tr.querySelector('.amount-input');
       if (pi && amt && document.activeElement !== pi && DENOMS[i]) ccFill(pi, amt, DENOMS[i]);
