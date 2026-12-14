@@ -151,6 +151,7 @@ html = '\n'.join([
     '<script>', glue_js, '</script>',
     bijoy,
     bank_js,
+    '<script id="autoForms">', open(os.path.join(HERE, 'src', 'autoforms.js'), encoding='utf-8').read().replace('</', '<\\/'), '</script>',
     hisab_js,
     sm_js,
     '<script id="shopJs">', shop_js, '</script>',
