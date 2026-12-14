@@ -83,11 +83,11 @@ PIN_OLD = """    <table class="ledger pin-tbl"><thead><tr><th style="width:28px"
 # Pin rows live in their own scroll box, so the Pin column ends on the same line as the others
 PIN_NEW = """    <div class="ledger-scroll pin-scroll"><table class="ledger pin-tbl"><thead><tr><th style="width:28px"></th><th class="l" style="width:28%">Pin No.</th><th style="width:24%">Amount</th><th style="width:22%">Incent.</th><th>Total</th></tr></thead><tbody>${p}</tbody></table></div>`;"""
 
-# Column 3: Internal Cash Deposit, Extra Cash In, Extra Cash Exit; column 4: Internal Cash Withdrawal, Cash Count.
+# Column 3: Internal Cash Deposit, Internal Cash Withdrawal; column 4: Cash Count, Extra Cash In, Extra Cash Exit.
 # Boxes that grow hold up to 100 rows; sheet-fit.js shows only the rows that fit and opens the next one when the last is filled.
 # Extra Cash In / Exit show 5 rows (more only if a saved day already has data there).
 SEC_OLD = "  {key:'internalDeposit',    label:'Internal Cash Deposit',   flow:'in',      col:3, note:true,  count:13},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal',flow:'out',     col:3, note:true,  count:15},\n  {key:'extraIn',            label:'Extra Cash In',           flow:'in',      col:4, note:true,  count:10},\n  {key:'extraOut',           label:'Extra Cash Exit',         flow:'out',     col:4, note:true,  count:10},\n  {key:'cashCount',          label:'Cash Count',              flow:'neutral', col:4, note:false, count:6},"
-SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',    flow:'in',      col:3, note:true,  count:100},\n  {key:'extraIn',            label:'Extra Cash In',            flow:'in',      col:3, note:true,  count:26},\n  {key:'extraOut',           label:'Extra Cash Exit',          flow:'out',     col:3, note:true,  count:10},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal', flow:'out',     col:4, note:true,  count:100},\n  {key:'cashCount',          label:'Cash Count',               flow:'neutral', col:4, note:false, count:13},   // one row per note ৳1000 … ৳1 (pieces × note = amount), plus 3 Combined rows typed by hand"
+SEC_NEW = "  {key:'internalDeposit',    label:'Internal Cash Deposit',    flow:'in',      col:3, note:true,  count:100},\n  {key:'internalWithdrawal', label:'Internal Cash Withdrawal', flow:'out',     col:3, note:true,  count:100},\n  {key:'cashCount',          label:'Cash Count',               flow:'neutral', col:4, note:false, count:13},   // one row per note ৳1000 … ৳1 (pieces × note = amount), plus 3 Combined rows typed by hand\n  {key:'extraIn',            label:'Extra Cash In',            flow:'in',      col:4, note:true,  count:26},\n  {key:'extraOut',           label:'Extra Cash Exit',          flow:'out',     col:4, note:true,  count:10},"
 
 # Cash Deposit / Withdrawal: up to 100 rows; only the rows that fit the box are shown until they are filled (sheet-fit.js)
 CD_OLD = "  {key:'cashDeposit',        label:'Cash Deposit',            flow:'in',      col:1, note:true,  count:30},\n  {key:'cashWithdrawal',     label:'Cash Withdrawal',         flow:'out',     col:2, note:true,  count:30},"
@@ -129,7 +129,33 @@ RES_EDITS = [
 """),
 ]
 
-EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW), (CD_OLD, CD_NEW)] + TICK_EDITS + ARROW_EDITS + PINROWS_EDITS + RES_EDITS
+# Result moves to the top of the sheet (above Opening / Closing); the day Note stays at the bottom
+OUT_BLOCK = """  <div class="outputs">
+    <h2>Result</h2>
+    <div class="out-grid">
+      <div class="out-card commission" id="commCard">
+        <div class="k" id="commLabel">Commission</div>
+        <div class="v" id="outCommission">0.00</div>
+      </div>
+      <div class="out-card">
+        <div class="k">Expected Cash</div>
+        <div class="v" id="outExpected">0.00</div>
+      </div>
+      <div class="out-card counted">
+        <div class="k">Cash Counted</div>
+        <div class="v" id="outCounted">0.00</div>
+      </div>
+      <div class="out-card result state-level" id="resultCard">
+        <div class="k" id="resultLabel">Cash Level</div>
+        <div class="v" id="outResult">0.00</div>
+      </div>
+    </div>
+  </div>
+"""
+MOVE_EDITS = [("\n" + OUT_BLOCK + "\n  <div class=\"single-box note-box\">", "\n  <div class=\"single-box note-box\">"),
+              ("  <div class=\"topgrid\">", OUT_BLOCK + "\n  <div class=\"topgrid\">")]
+
+EDITS = [(TOP_OLD, TOP_NEW), (PIN_OLD, PIN_NEW), (SEC_OLD, SEC_NEW), (CD_OLD, CD_NEW)] + TICK_EDITS + ARROW_EDITS + PINROWS_EDITS + RES_EDITS + MOVE_EDITS
 
 
 def patch_hisab_js(js, fail):

@@ -393,8 +393,8 @@
     GROW_FILL.concat(Object.keys(GROW_FIX)).forEach(function (k) {
       var panel = document.querySelector('.panel[data-section="' + k + '"]'); if (!panel) return;
       var t = panel.querySelector('table.ledger'); if (!t || t.parentNode.classList.contains('grow-box')) return;
-      var box = document.createElement('div'); box.className = 'grow-box ' + (GROW_FIX[k] ? 'gb-fix' : 'gb-fill');
-      t.parentNode.insertBefore(box, t); box.appendChild(t); panel.classList.add('gb-panel', GROW_FIX[k] ? 'gb-p-fix' : 'gb-p-fill');
+      var box = document.createElement('div'); box.className = 'grow-box gb-fill' + (GROW_FIX[k] ? ' gb-fix' : '');
+      t.parentNode.insertBefore(box, t); box.appendChild(t); panel.classList.add('gb-panel', 'gb-p-fill');
     });
     var ps = document.querySelector('#pinPanel .pin-scroll'); if (ps && !ps.classList.contains('grow-box')) ps.classList.add('grow-box', 'gb-fill');
   }
@@ -414,17 +414,19 @@
   function growAll(typed) {
     if (!document.getElementById('pinPanel')) return;
     growSetup();
-    var any = document.querySelector('.panel[data-section="internalDeposit"] tbody tr');
+    var any = document.querySelector('.panel[data-section="extraIn"] tbody tr');
     if (any && !rowH0) { var h = any.getBoundingClientRect().height; if (h > 20 && h < 60) rowH0 = h; }
     var rh = rowH0 || 36.5, isWide = wide();
     Object.keys(GROW_FIX).forEach(function (k) {
       var box = document.querySelector('.panel[data-section="' + k + '"] .grow-box'); if (!box) return;
+      if (isWide) return;                                        // wide screen: filled like Cash Deposit (below)
       var fr0 = [].slice.call(box.querySelectorAll('tbody tr'), 0, GROW_FIX[k]), sum = 0;
       fr0.forEach(function (r) { sum += r.hidden ? rh : r.getBoundingClientRect().height; });
       var mh = Math.ceil(sum || rh * GROW_FIX[k]) + 'px'; if (box.style.maxHeight !== mh) box.style.maxHeight = mh;
       growBox(box, GROW_FIX[k], typed);
     });
     [].forEach.call(document.querySelectorAll('.dbbl .grow-box.gb-fill'), function (box) {
+      if (!isWide && box.classList.contains('gb-fix')) return;   // phone: the Internal boxes keep 10 rows (above)
       var head = box.querySelector('thead'), hh = head ? head.getBoundingClientRect().height : 0;
       var base = 15;
       if (isWide) { base = Math.max(3, Math.floor((box.clientHeight - hh) / rh)); if (box.style.maxHeight) box.style.maxHeight = ''; }
