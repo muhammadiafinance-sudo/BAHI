@@ -126,7 +126,7 @@ html body .print-due-tbl tr{break-inside:avoid}
 
 /* ===================== Daily Hisab redesign (mockup) ===================== */
 /* formula box and the duplicate totals strip are gone: the cards below show the same figures */
-html body #pulseBar:not(#z){display:none!important}
+html body .app:not(.dbbl) #pulseBar:not(#z){display:none!important}
 html body #hsBack:not(#z){display:none!important}
 /* toolbar */
 html body header.hs-top:not(#z){gap:10px;padding-top:10px;padding-bottom:10px}
@@ -370,3 +370,7 @@ html body .dbbl .out-card.result.state-extra .k:not(#z),html body .dbbl .out-car
   .print-head.cd-2col .print-due-2col{display:grid;grid-template-columns:1fr 1fr;column-gap:3mm;align-items:start}
   .print-head.cd-2col .print-title,.print-head.cd-2col .print-sub{white-space:nowrap}
 }
+/* Bank top bar: date with arrows stays; the figures are already in the Result cards below, so the bar stays on one clean line */
+html body .dbbl .tb-stats:not(#z){display:none!important}
+html body .dbbl .lock-badge:not(#z),html body .dbbl .tb-clear:not(#z),html body .dbbl #saveStatus:not(#z){white-space:nowrap}
+html body .dbbl .lock-badge.show:not(#z){display:inline-flex!important;align-items:center;height:30px;padding:0 12px!important;border-radius:999px!important;font-size:12.5px!important;font-weight:700!important;background:#fff4e5!important;color:#9a3412!important;border:1px solid #fed7aa!important}

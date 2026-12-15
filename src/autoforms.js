@@ -103,7 +103,7 @@
   /* ---------- "make with same info" buttons ---------- */
   var SOURCES = ['receipt', 'cheque', 'atm'];
   var TARGETS = [['receipt', 'Account Receipt'], ['cheque', 'Cheque Request'], ['atm', 'ATM Form'], ['kyc', 'BO KYC']];
-  var cur = null, last = null;
+  var cur = null, last = null, openFresh = false;
   function val(k) { var e = g('fe_' + k); return e ? String(e.value).trim() : ''; }
   function setF(k, v) {
     var e = g('fe_' + k); if (!e || v == null || v === '') return;
@@ -140,17 +140,18 @@
     '#bankApp .af-bar .af-lbl{font-size:12.5px;color:#64748b;margin-right:2px}' +
     '#bankApp .af-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;border:1px solid #1f9d55;background:#1f9d55;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}' +
     '#bankApp .af-btn:hover{background:#178a48}#bankApp .af-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
-    '#bankApp .af-btn[disabled]{opacity:.45;cursor:not-allowed}';
+    '#bankApp .af-btn[disabled]{opacity:.45;cursor:not-allowed}#bankApp .af-btn.af-new{background:#fff;color:#166534;margin-left:6px}#bankApp .af-btn.af-new:hover{background:#effaf3}';
+  var NEW_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15h6"/></svg>';
   function css() { if (!g('afCss')) { var s = document.createElement('style'); s.id = 'afCss'; s.textContent = CSS; document.head.appendChild(s); } }
   function paintBar() {
     var v = g('bkViewFormEd'), old = g('afBar');
-    if (!v || SOURCES.indexOf(cur) < 0) { if (old) old.remove(); return; }
+    if (!v || !cur) { if (old) old.remove(); return; }
     css();
     var bar = old || document.createElement('div'); bar.id = 'afBar'; bar.className = 'af-bar';
-    bar.innerHTML = '<span class="af-lbl">Make with same info:</span>' + TARGETS.filter(function (t) { return t[0] !== cur; }).map(function (t) {
+    bar.innerHTML = (SOURCES.indexOf(cur) >= 0 ? '<span class="af-lbl">Make with same info:</span>' + TARGETS.filter(function (t) { return t[0] !== cur; }).map(function (t) {
       return '<button type="button" class="af-btn" data-af-make="' + t[0] + '">' + ICON + t[1] + '</button>';
-    }).join('');
+    }).join('') : '') + '<button type="button" class="af-btn af-new" data-af-new="1" title="Start a new, empty form">' + NEW_ICON + 'New</button>';
     if (v.firstChild !== bar) v.insertBefore(bar, v.firstChild);
     sync();
   }
@@ -166,10 +167,65 @@
     if (last && last.acc && last.acc === r.acc) { if (!r.cid) r.cid = last.cid; if (!r.mobile) r.mobile = last.mobile; }   // details the current form has no box for
     last = r;
     if (!window.bankGo) return;
-    window.bankGo(t.dataset.afMake);
+    openFresh = true;
+    try { window.bankGo(t.dataset.afMake); } finally { openFresh = false; }
+    memClear(t.dataset.afMake);                                // a new customer: the other form starts empty, then gets this info
     fill(t.dataset.afMake, r);
+    memSave();
     var v = g('bkViewFormEd'); if (v) v.scrollTop = 0; window.scrollTo(0, 0);
   });
+  /* ---------- each form keeps what was typed (this device) until New ---------- */
+  var MEM = 'dbbl-form-draft:';
+  function memRead(k) { try { return JSON.parse(localStorage.getItem(MEM + k) || 'null'); } catch (e) { return null; } }
+  function memClear(k) { try { localStorage.removeItem(MEM + k); } catch (e) {} }
+  var memT = null, restoring = false;
+  function memSave() {
+    if (!cur || restoring) return;
+    var d = { v: {}, hl: {} }, any = false;
+    [].forEach.call(document.querySelectorAll('#bkViewFormEd [id^="fe_"]'), function (e) {
+      var k = e.id.slice(3); d.v[k] = e.type === 'checkbox' ? !!e.checked : e.value;
+    });
+    [].forEach.call(document.querySelectorAll('#bkViewFormEd [id^="hl_"]'), function (e) { d.hl[e.id.slice(3)] = !!e.checked; });
+    try { localStorage.setItem(MEM + cur, JSON.stringify(d)); } catch (e) {}
+  }
+  function memLater() { clearTimeout(memT); memT = setTimeout(memSave, 250); }
+  document.addEventListener('input', function (e) { if (e.target && e.target.closest && e.target.closest('#bkViewFormEd')) memLater(); }, true);
+  document.addEventListener('change', function (e) { if (e.target && e.target.closest && e.target.closest('#bkViewFormEd')) memLater(); }, true);
+  function memRestore(k) {
+    var d = memRead(k); if (!d || !d.v) return false;
+    restoring = true;
+    try {
+      var later = [];
+      Object.keys(d.v).forEach(function (f) {
+        var e = g('fe_' + f); if (!e) return;
+        if (/^(p|a)t[EB]$/.test(f)) { later.push(f); return; }          // PS / Thana after their district
+        if (e.type === 'checkbox') { if (e.checked !== !!d.v[f]) { e.checked = !!d.v[f]; e.dispatchEvent(new Event('change', { bubbles: true })); } return; }
+        if (e.value === d.v[f]) return;
+        if (e.tagName === 'SELECT' && d.v[f] && ![].some.call(e.options, function (o) { return o.value === d.v[f]; })) { var o = document.createElement('option'); o.value = d.v[f]; o.textContent = d.v[f]; e.appendChild(o); }
+        e.value = d.v[f];
+        e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+      });
+      later.forEach(function (f) {
+        var e = g('fe_' + f), v = d.v[f]; if (!e || !v) return;
+        if (![].some.call(e.options, function (o) { return o.value === v; })) { var o = document.createElement('option'); o.value = v; o.textContent = v; e.appendChild(o); }
+        e.disabled = false; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      Object.keys(d.hl || {}).forEach(function (f) { var h = g('hl_' + f); if (h && h.checked !== !!d.hl[f]) { h.checked = !!d.hl[f]; h.dispatchEvent(new Event('change', { bubbles: true })); } });
+      ['titleBn', 'boBn', 'pvB', 'ppoB', 'avB', 'apoB'].forEach(function (f) { var e = g('fe_' + f); if (e && e.value) e.dataset.auto = '\u0000'; });   // restored Bangla counts as typed
+    } finally { restoring = false; }
+    return true;
+  }
+  function newForm() {
+    if (!cur) return;
+    memClear(cur);
+    if (window.bankFormReset) window.bankFormReset();
+    sync();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-af-new]'); if (!t) return;
+    e.preventDefault(); newForm();
+  });
+
   function hook() {
     if (!window.bankFormOpen) return false;
     if (window.bankFormOpen.__af) return true;
@@ -179,9 +235,13 @@
       cur = key;
       if (key === 'kyc') wireKyc();
       paintBar();
+      if (!openFresh) memRestore(key);
+      sync();
       return r;
     };
     window.bankFormOpen.__af = 1;
+    var reset0 = window.bankFormReset;
+    if (reset0) window.bankFormReset = function () { var r = reset0.apply(this, arguments); if (cur) memClear(cur); return r; };
     return true;
   }
   (function tryHook(n) { if (!hook() && n < 80) setTimeout(function () { tryHook(n + 1); }, 250); })(0);
